@@ -1,0 +1,10 @@
+{
+  "imports": {
+    "@supabase/supabase-js": "npm:@supabase/supabase-js@2.120.0",
+    "zod": "npm:zod@4.6.7",
+    "fflate": "npm:fflate@0.8.4",
+    "node-forge": "npm:node-forge@1.4.4",
+    "nodemailer": "npm:nodemailer@8.0.11",
+    "qrcode": "npm:qrcode@1.5.4"
+  }
+}

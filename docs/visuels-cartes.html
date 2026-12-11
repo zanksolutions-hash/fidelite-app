@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Styles de cartes – ZankFidélité</title>
+<style>
+  body { margin: 0; font-family: -apple-system, "SF Pro Text", "Segoe UI", Roboto, sans-serif; background: #f4f4f2; color: #1a1a1a; }
+  header { padding: 24px 20px 4px; max-width: 1100px; margin: auto; }
+  h1 { font-size: 22px; margin: 0 0 6px; }
+  header p { margin: 0; color: #666; font-size: 14px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 28px 20px; padding: 20px; max-width: 1100px; margin: auto; }
+  figure { margin: 0; }
+  figcaption { margin-top: 10px; font-size: 14px; }
+  figcaption b { display: block; font-size: 16px; }
+  figcaption span { color: #666; }
+  .card { width: 300px; height: 392px; margin: auto; border-radius: 14px; box-shadow: 0 10px 28px rgba(0,0,0,.18); display: flex; flex-direction: column; overflow: hidden; }
+  .top { display: flex; align-items: center; height: 54px; padding: 0 12px; }
+  .logo { font: 600 17px Georgia, serif; letter-spacing: .3px; }
+  .bal { margin-left: auto; text-align: right; }
+  .lab { font-size: 9.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .4px; }
+  .val { font-size: 16px; }
+  .strip { height: 98px; position: relative; }
+  .strip svg { display: block; width: 100%; height: 100%; }
+  .fields { display: flex; justify-content: space-between; padding: 12px 12px 0; }
+  .fields .val { font-size: 13.5px; }
+  .qr { margin: auto auto 16px; background: #fff; border-radius: 6px; padding: 7px; }
+  .pick { display: inline-block; margin-top: 6px; font-size: 12px; background: #1a1a1a; color: #fff; border-radius: 99px; padding: 2px 9px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Styles de cartes</h1>
+  <p>Même carte (Boulangerie, 3 tampons sur 10) dans 6 styles. Les couleurs restent celles choisies par le commerçant. Dites-moi lesquels proposer aux commerçants.</p>
+</header>
+<div class="grid" id="grid"></div>
+
+<script>
+const W = 1125, H = 369; // bande Apple @3x
+const C = { bg: "#3b2416", fg: "#ffffff", label: "#e3b27c", accent: "#c8553d" };
+const n = 10, got = 3;
+
+function layout(n, maxD = 150, padX = 70, padY = 46, gapR = 0.3) {
+  const rows = n <= 6 ? 1 : n <= 14 ? 2 : 3, cols = Math.ceil(n / rows);
+  const d = Math.min(maxD, (W - 2 * padX) / (cols + (cols - 1) * gapR), (H - 2 * padY) / (rows + (rows - 1) * gapR));
+  const gap = d * gapR, top = (H - (rows * d + (rows - 1) * gap)) / 2, out = [];
+  for (let i = 0; i < n; i++) {
+    const r = Math.floor(i / cols), inRow = Math.min(cols, n - r * cols), c = i - r * cols;
+    const left = (W - (inRow * d + (inRow - 1) * gap)) / 2;
+    out.push({ x: left + c * (d + gap) + d / 2, y: top + r * (d + gap) + d / 2, d });
+  }
+  return out;
+}
+const star = (r, k = 0.45) => Array.from({ length: 10 }, (_, i) => {
+  const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * k : r;
+  return `${(Math.cos(a) * rr).toFixed(1)},${(Math.sin(a) * rr).toFixed(1)}`;
+}).join(" ");
+const tick = (d, color) => `<path d="M${-.2*d} ${.01*d} L${-.05*d} ${.16*d} L${.22*d} ${-.14*d}" fill="none" stroke="${color}" stroke-width="${d*.1}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const ring = (d, op = .55) => `<circle r="${d/2 - d*.0175}" fill="none" stroke="${C.fg}" stroke-opacity="${op}" stroke-width="${d*.035}"/>`;
+
+// Petit croissant (icône métier) dessiné en traits
+const croissant = (s, color, sw) => `<g fill="none" stroke="${color}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" transform="scale(${s})">
+  <path d="M-40 8 C-30 -22 30 -22 40 8 C28 0 18 -2 10 2 C4 -10 -4 -10 -10 2 C-18 -2 -28 0 -40 8 Z"/>
+  <path d="M-10 2 C-8 10 8 10 10 2"/><path d="M-22 -8 L-16 4"/><path d="M22 -8 L16 4"/></g>`;
+const cup = (s, color, sw) => `<g fill="none" stroke="${color}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" transform="scale(${s})">
+  <path d="M-26 -10 H22 V8 C22 22 12 30 -2 30 C-16 30 -26 22 -26 8 Z"/><path d="M22 -2 C34 -2 34 16 22 16"/>
+  <path d="M-12 -22 C-16 -28 -8 -32 -12 -38"/><path d="M2 -22 C-2 -28 6 -32 2 -38"/></g>`;
+
+const STYLES = [
+  {
+    name: "Coches", note: "Actuel. Pastilles pleines cochées, anneaux vides, étoile pour la récompense.",
+    draw: () => layout(n).map((p, i) => `<g transform="translate(${p.x} ${p.y})">${i < got
+      ? `<circle r="${p.d/2}" fill="${C.fg}"/>${tick(p.d, C.bg)}`
+      : ring(p.d) + (i === n - 1 ? `<polygon points="${star(p.d*.21)}" fill="${C.fg}" fill-opacity=".55"/>` : "")}</g>`).join(""),
+  },
+  {
+    name: "Logo du commerce", note: "Chaque tampon obtenu porte le logo carré du commerçant (ici l'initiale).",
+    draw: () => layout(n).map((p, i) => `<g transform="translate(${p.x} ${p.y})">${i < got
+      ? `<circle r="${p.d/2}" fill="${C.fg}"/><text y="${p.d*.2}" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="${p.d*.55}" fill="${C.bg}">P</text>`
+      : `<circle r="${p.d/2}" fill="${C.fg}" fill-opacity=".12"/>` + (i === n - 1 ? `<polygon points="${star(p.d*.21)}" fill="${C.fg}" fill-opacity=".6"/>` : "")}</g>`).join(""),
+  },
+  {
+    name: "Tampon encreur", note: "Comme un vrai tampon de carte papier : double cercle, légèrement penché, couleur d'accent.",
+    draw: () => layout(n).map((p, i) => {
+      const rot = [-12, 8, -4, 14, -9, 5, -15, 10, -6, 0][i];
+      return `<g transform="translate(${p.x} ${p.y})">${i < got
+        ? `<g transform="rotate(${rot})" opacity=".92"><circle r="${p.d/2 - p.d*.04}" fill="none" stroke="${C.accent}" stroke-width="${p.d*.07}" stroke-dasharray="${p.d*.9} ${p.d*.04}"/><circle r="${p.d*.31}" fill="none" stroke="${C.accent}" stroke-width="${p.d*.03}"/>${croissant(p.d/150, C.accent, 7)}</g>`
+        : `<circle r="${p.d/2 - p.d*.04}" fill="none" stroke="${C.fg}" stroke-opacity=".35" stroke-width="${p.d*.025}" stroke-dasharray="${p.d*.06} ${p.d*.06}"/>` + (i === n - 1 ? `<polygon points="${star(p.d*.2)}" fill="${C.fg}" fill-opacity=".45"/>` : "")}</g>`;
+    }).join(""),
+  },
+  {
+    name: "Icône métier", note: "Une icône au choix : croissant, café, ciseaux, cœur… pleine quand le tampon est obtenu.",
+    draw: () => layout(n, 150, 70, 40, 0.25).map((p, i) => `<g transform="translate(${p.x} ${p.y})">${i < got
+      ? `<circle r="${p.d/2}" fill="${C.label}"/>${cup(p.d/105, C.bg, 6)}`
+      : `<circle r="${p.d/2}" fill="none" stroke="${C.fg}" stroke-opacity=".3" stroke-width="${p.d*.03}"/>${(i === n - 1) ? `<polygon points="${star(p.d*.24)}" fill="${C.label}"/>` : cup(p.d/105, C.fg, 5).replace('stroke="' + C.fg + '"', 'stroke="' + C.fg + '" stroke-opacity=".35"')}`}</g>`).join(""),
+  },
+  {
+    name: "Jauge", note: "Grand chiffre et barre en segments. Lisible d'un coup d'œil, marche jusqu'à 30 tampons.",
+    draw: () => {
+      const left = 70, right = W - 70, gap = 14, segW = (right - left - gap * (n - 1)) / n, y = 230, h = 46;
+      let s = `<text x="${left}" y="170" font-size="150" font-weight="300" fill="${C.fg}">${got}<tspan font-size="70" fill-opacity=".55" dx="12">/ ${n}</tspan></text>`;
+      s += `<text x="${right}" y="160" text-anchor="end" font-size="44" fill="${C.label}">encore ${n - got}</text>`;
+      for (let i = 0; i < n; i++) s += `<rect x="${left + i * (segW + gap)}" y="${y}" width="${segW}" height="${h}" rx="${h/2}" fill="${C.fg}" fill-opacity="${i < got ? 1 : .22}"/>`;
+      return s;
+    },
+  },
+  {
+    name: "Minimal", note: "Fond uni ou photo, une ligne de petits points discrets. Pour les marques sobres.",
+    draw: () => {
+      const r = 20, gap = 30, total = n * 2 * r + (n - 1) * gap, x0 = (W - total) / 2 + r, y = 250;
+      let s = `<text x="${W/2}" y="160" text-anchor="middle" font-size="64" letter-spacing="2" fill="${C.fg}" font-family="Georgia,serif">Plus que ${n - got} visites</text>`;
+      for (let i = 0; i < n; i++) s += i < got ? `<circle cx="${x0 + i*(2*r+gap)}" cy="${y}" r="${r}" fill="${C.fg}"/>` : `<circle cx="${x0 + i*(2*r+gap)}" cy="${y}" r="${r - 3}" fill="none" stroke="${C.fg}" stroke-opacity=".45" stroke-width="5"/>`;
+      return s;
+    },
+  },
+];
+
+const qr = () => {
+  let s = ""; const m = 21;
+  const f = (x, y) => x < 7 && y < 7;
+  for (let y = 0; y < m; y++) for (let x = 0; x < m; x++) {
+    const inF = f(x, y) || f(m-1-x, y) || f(x, m-1-y);
+    let on;
+    if (inF) { const fx = x < 7 ? x : m-1-x, fy = y < 7 ? y : m-1-y; on = fx===0||fx===6||fy===0||fy===6||(fx>=2&&fx<=4&&fy>=2&&fy<=4); }
+    else on = ((x*7 + y*13 + x*y) % 5) < 2;
+    if (on) s += `<rect x="${x}" y="${y}" width="1" height="1"/>`;
+  }
+  return `<svg viewBox="-1 -1 23 23" width="96" height="96">${s}</svg>`;
+};
+
+document.getElementById("grid").innerHTML = STYLES.map((st, k) => `
+  <figure>
+    <div class="card" style="background:${C.bg};color:${C.fg}">
+      <div class="top"><span class="logo">Pain&amp;Co</span>
+        <div class="bal"><div class="lab" style="color:${C.label}">Tampons</div><div class="val">${got} / ${n}</div></div></div>
+      <div class="strip"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice">${st.draw()}</svg></div>
+      <div class="fields">
+        <div><div class="lab" style="color:${C.label}">Récompense</div><div class="val">1 pain au chocolat</div></div>
+        <div style="text-align:right"><div class="lab" style="color:${C.label}">Encore</div><div class="val">${n - got} tampons</div></div>
+      </div>
+      <div class="qr">${qr()}</div>
+    </div>
+    <figcaption><b>${k + 1}. ${st.name}</b><span>${st.note}</span></figcaption>
+  </figure>`).join("");
+</script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+import type { Metadata } from "next";
+import { LegalPage } from "@/components/legal-page";
+
+export const metadata: Metadata = { title: "Conditions d'utilisation" };
+
+// Modèle à faire relire. Les passages entre crochets sont à compléter.
+export default function Terms() {
+  return (
+    <LegalPage title="Conditions d'utilisation">
+      <h2>Le service</h2>
+      <p>
+        ZankFidélité, édité par Zank Solutions (Chemin Lambiert, 7120 Estinnes, BCE 1033.509.066), permet aux commerces de proposer une carte de
+        fidélité numérique dans Apple Wallet et Google Wallet.
+      </p>
+      <h2>Pour les clients</h2>
+      <ul>
+        <li>La carte est gratuite et personnelle ; elle ne peut pas être échangée contre de l&apos;argent.</li>
+        <li>Les règles (tampons, points, récompense) sont fixées par le commerce, qui peut les modifier ou arrêter son programme.</li>
+        <li>Le commerce reste seul responsable de l&apos;attribution des récompenses.</li>
+      </ul>
+      <h2>Pour les commerçants</h2>
+      <ul>
+        <li>L&apos;accès est réservé aux commerces abonnés. [Prix, durée et résiliation : à compléter en phase 9]</li>
+        <li>Le commerçant est responsable des données de ses clients et du contenu des actualités envoyées.</li>
+        <li>Il garde ses identifiants confidentiels et peut exporter ses clients à tout moment.</li>
+      </ul>
+      <h2>Responsabilité</h2>
+      <p>Zank Solutions met tout en œuvre pour assurer la disponibilité du service, sans garantie d&apos;absence d&apos;interruption. [à compléter]</p>
+      <h2>Droit applicable</h2>
+      <p>Droit belge. Tribunaux de [Mons] compétents. [à confirmer]</p>
+    </LegalPage>
+  );
+}

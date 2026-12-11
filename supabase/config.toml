@@ -1,0 +1,36 @@
+# Configuration du projet Supabase (poussée par `npx supabase config push`, voir docs/mise-en-ligne.md).
+project_id = "zank-fidelite"
+
+[api]
+schemas = ["public"]
+
+[auth]
+enabled = true
+site_url = "https://fidelite.zanksolutions.be"
+additional_redirect_urls = ["https://fidelite.zanksolutions.be/**", "http://localhost:3000/**"]
+jwt_expiry = 3600
+enable_refresh_token_rotation = true
+# Les comptes sont créés par le super-admin ou le responsable (fonction « comptes ») : jamais d'inscription libre.
+enable_signup = false
+minimum_password_length = 10
+
+[auth.email]
+enable_signup = false
+enable_confirmations = false
+
+# Toutes les fonctions vérifient elles-mêmes le jeton (caller() dans _shared/http.ts) ou sont publiques.
+[functions.comptes]
+verify_jwt = false
+import_map = "./functions/deno.json"
+
+[functions.notify]
+verify_jwt = false
+import_map = "./functions/deno.json"
+
+[functions.wallet]
+verify_jwt = false
+import_map = "./functions/deno.json"
+
+[functions.public]
+verify_jwt = false
+import_map = "./functions/deno.json"

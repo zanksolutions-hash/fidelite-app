@@ -1,0 +1,4 @@
+[
+  { "name": "garder-2", "action": { "type": "Keep" }, "mostRecentVersions": { "keepCount": 2 } },
+  { "name": "supprimer-reste", "action": { "type": "Delete" }, "condition": { "tagState": "any" } }
+]
