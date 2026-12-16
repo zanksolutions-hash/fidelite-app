@@ -18,7 +18,7 @@ Pages statiques (Next.js 16 en `output: "export"`) sur GitHub Pages ; tout le re
   - `wallet` : web service PassKit, `.pkpass`, bouton Google Wallet, images de bande ;
   - `public` : inscription des clients, carte perdue, effacement des données.
   - `_shared/` : code commun, aussi importé par les pages (`@shared/…`).
-- `scripts/` : `super-admin.mjs`, certificats Apple (`apple-csr.mjs`, `apple-pem.mjs`), icônes.
+- `scripts/` : `super-admin.mjs`, certificats Apple (`apple-csr.mjs`, `apple-secrets.mjs`), icônes.
 
 ## Développement
 
