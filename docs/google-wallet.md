@@ -54,12 +54,14 @@ Si Google répond « La création de clé de compte de service est désactivée 
 
 ## 5. Brancher la clé (administrateur)
 
-1. Encode la clé en une seule ligne, dans PowerShell, depuis `fidelite-app/` :
-   ```powershell
-   [Convert]::ToBase64String([IO.File]::ReadAllBytes("secrets\zank-fidelite-xxxx.json"))
-   ```
-2. Pose les deux secrets des Edge Functions (Supabase > Edge Functions > Secrets) :
-   `GOOGLE_ISSUER_ID` (l'Issuer ID) et `GOOGLE_SERVICE_ACCOUNT_JSON` (la longue ligne).
+Depuis `fidelite-app/`, avec l'Issuer ID et le fichier JSON :
+
+```powershell
+node scripts/google-secrets.mjs <ref Supabase> <Issuer ID> "secrets\zank-fidelite-xxxx.json"
+```
+
+Le script vérifie l'accès à Google Wallet, puis pose `GOOGLE_ISSUER_ID` et `GOOGLE_SERVICE_ACCOUNT_JSON`
+sans afficher la clé. Ajoute `--verifier` pour contrôler sans rien poser.
 
 ## 6. Essai
 
