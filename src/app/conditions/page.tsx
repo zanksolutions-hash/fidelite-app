@@ -3,7 +3,7 @@ import { LegalPage } from "@/components/legal-page";
 
 export const metadata: Metadata = { title: "Conditions d'utilisation" };
 
-// Modèle à faire relire. Les passages entre crochets sont à compléter.
+// Modèle à faire relire.
 export default function Terms() {
   return (
     <LegalPage title="Conditions d'utilisation">
@@ -20,14 +20,15 @@ export default function Terms() {
       </ul>
       <h2>Pour les commerçants</h2>
       <ul>
-        <li>L&apos;accès est réservé aux commerces abonnés. [Prix, durée et résiliation : à compléter en phase 9]</li>
+        <li>L&apos;accès est réservé aux commerces. Essai gratuit de 7 jours, puis 14,70 € par mois ou 161,70 € par an (franchise de TVA), payés par virement.</li>
+        <li>L&apos;abonnement vaut pour la période payée et ne se renouvelle pas tout seul. Sans nouveau paiement, l&apos;accès reste complet 14 jours, puis passe en lecture seule.</li>
         <li>Le commerçant est responsable des données de ses clients et du contenu des actualités envoyées.</li>
         <li>Il garde ses identifiants confidentiels et peut exporter ses clients à tout moment.</li>
       </ul>
       <h2>Responsabilité</h2>
-      <p>Zank Solutions met tout en œuvre pour assurer la disponibilité du service, sans garantie d&apos;absence d&apos;interruption. [à compléter]</p>
+      <p>Zank Solutions met tout en œuvre pour assurer la disponibilité du service, sans garantie d&apos;absence d&apos;interruption.</p>
       <h2>Droit applicable</h2>
-      <p>Droit belge. Tribunaux de [Mons] compétents. [à confirmer]</p>
+      <p>Le droit belge s&apos;applique. Les tribunaux compétents sont ceux désignés par la loi.</p>
     </LegalPage>
   );
 }

@@ -6,6 +6,7 @@ on:
   workflow_dispatch:
 jobs:
   ping:
+    if: vars.SUPABASE_URL != '' # rien à réveiller tant que le projet Supabase n'existe pas
     runs-on: ubuntu-latest
     steps:
       - name: Lecture publique

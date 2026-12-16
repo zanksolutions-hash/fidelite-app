@@ -3,7 +3,7 @@ import { LegalPage } from "@/components/legal-page";
 
 export const metadata: Metadata = { title: "Politique de confidentialité" };
 
-// Modèle à faire relire (RGPD). Les passages entre crochets sont à compléter.
+// Modèle à faire relire (RGPD).
 export default function Privacy() {
   return (
     <LegalPage title="Politique de confidentialité">
@@ -22,7 +22,7 @@ export default function Privacy() {
       <h2>Pourquoi ?</h2>
       <p>Pour gérer votre carte de fidélité, vous envoyer le lien de votre carte et, si le commerce le fait, de courtes actualités sur la carte. Base légale : votre consentement (art. 6.1.a RGPD).</p>
       <h2>Combien de temps ?</h2>
-      <p>Tant que votre carte existe. Une carte inactive depuis [24] mois est supprimée. [durée à confirmer]</p>
+      <p>Tant que votre carte existe, c&apos;est-à-dire jusqu&apos;à ce que vous la supprimiez.</p>
       <h2>Qui y a accès ?</h2>
       <p>
         Le commerce et ses employés, Zank Solutions pour la maintenance, et nos hébergeurs : Supabase (données stockées à Francfort, dans l&apos;Union
@@ -32,7 +32,7 @@ export default function Privacy() {
       <h2>Vos droits</h2>
       <p>
         Vous pouvez supprimer votre carte et toutes vos données à tout moment depuis la page de votre carte (lien « Supprimer ma carte et mes données »).
-        Pour l&apos;accès, la rectification ou toute question : [e-mail de contact à compléter]. Vous pouvez aussi saisir l&apos;Autorité de protection des
+        Pour l&apos;accès, la rectification ou toute question : <a href="mailto:info@zanksolutions.be" className="underline">info@zanksolutions.be</a>. Vous pouvez aussi saisir l&apos;Autorité de protection des
         données (www.autoriteprotectiondonnees.be).
       </p>
     </LegalPage>
