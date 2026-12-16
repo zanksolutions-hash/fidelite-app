@@ -32,7 +32,9 @@ Les secrets ne sont posés que par l'administrateur. Claude ne les lit ni ne les
    | `APPLE_*`, `APNS_KEY_ID`, `APNS_P8` | voir `docs/apple-wallet.md` |
    | `GOOGLE_ISSUER_ID`, `GOOGLE_SERVICE_ACCOUNT_JSON` | voir `docs/google-wallet.md` |
    `SUPABASE_URL` et les clés du projet sont fournis d'office aux fonctions.
-4. Compte super-admin (une fois) :
+   Raccourci pour l'e-mail et le super-admin (le mot de passe se tape masqué, la clé secrète n'est pas affichée) :
+   `node scripts/finir-installation.mjs <ref> info@zanksolutions.be "Zank Solutions"`
+4. Compte super-admin (une fois), si le raccourci n'a pas servi :
    ```powershell
    $env:SUPABASE_URL = "https://<ref>.supabase.co"
    $env:SUPABASE_SECRET_KEY = "<clé secrète, Project Settings > API Keys>"
