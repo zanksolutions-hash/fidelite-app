@@ -19,7 +19,7 @@ Cela crée `secrets/apple-pass.key.pem` (clé privée) et `secrets/apple-pass.cs
 2. Cliquer sur **Certificates, IDs & Profiles**.
 3. Dans le menu de gauche : **Identifiers**, puis le bouton **+** à côté du titre.
 4. Cocher **Pass Type IDs**, puis **Continue**.
-5. Description : `ZankFidelite`. Identifier : `pass.be.zanksolutions.fidelite`. Puis **Continue**, puis **Register**.
+5. Description : `ZankFidelite`. Identifier : `be.zanksolutions.fidelite` (Apple ajoute `pass.` devant). Puis **Continue**, puis **Register**.
 
 ## 3. Créer le certificat du pass
 
