@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import QRCode from "qrcode";
 import { useEffect, useState } from "react";
+import { withProgramType } from "@/lib/public-data";
 import { callFunction, functionUrl, rpc } from "@/lib/supabase";
 import { PublicMessage, PublicShell, type PublicProgram } from "../public-shell";
 
@@ -31,7 +32,7 @@ export default function CardPage() {
     setAndroid(/Android/i.test(navigator.userAgent));
     if (!/^[A-Za-z0-9_-]{20,64}$/.test(t)) return setCard(null);
     rpc<CardView | null>("card_by_token", { p_token: t }).then(async (r) => {
-      const c = r.ok && r.data?.program ? r.data : null;
+      const c = r.ok ? withProgramType(r.data) : null;
       setCard(c);
       if (c) setQr(await QRCode.toString(c.serial, { type: "svg", margin: 1, errorCorrectionLevel: "M" }));
     });

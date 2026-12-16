@@ -8,6 +8,7 @@ import { defaultProgram } from "@shared/program.ts";
 import type { FullCard } from "@shared/types.ts";
 import { csvCell } from "@/lib/clients";
 import { decodePng, posterPdf, textWidth, wrap } from "@/lib/poster-pdf";
+import { withProgramType } from "@/lib/public-data";
 import { buildStats } from "@/lib/stats";
 
 // Code partagé par les pages et les Edge Functions, testé sans base ni réseau.
@@ -184,5 +185,14 @@ describe("tableau de bord et exports", () => {
     const startxref = Number(/startxref\n(\d+)/.exec(s)![1]);
     const offsets = [...s.slice(startxref).matchAll(/^(\d{10}) 00000 n $/gm)].map((m) => Number(m[1]));
     offsets.forEach((o, i) => expect(s.slice(o, o + `${i + 1} 0 obj`.length)).toBe(`${i + 1} 0 obj`));
+  });
+});
+
+describe("pages publiques", () => {
+  it("convertit le type de la base et écarte un commerce sans carte", () => {
+    expect(withProgramType({ program: { type: "stamps" } })?.program.type).toBe("STAMPS");
+    expect(withProgramType({ program: { type: "points" } })?.program.type).toBe("POINTS");
+    expect(withProgramType({ program: null })).toBeNull();
+    expect(withProgramType(null)).toBeNull();
   });
 });
