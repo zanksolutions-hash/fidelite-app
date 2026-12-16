@@ -175,7 +175,7 @@ export function Scanner({
 
   return (
     <div className="flex min-h-dvh flex-col bg-neutral-950 text-white" style={{ paddingTop: "env(safe-area-inset-top)", paddingBottom: "env(safe-area-inset-bottom)" }}>
-      <header className="flex items-center gap-3 px-4 py-3 text-sm">
+      <header className="mx-auto flex w-full max-w-md items-center gap-3 px-4 py-3 text-sm">
         <span className="truncate font-medium">{merchantName}</span>
         {locations.length > 1 && (
           <select
@@ -205,7 +205,7 @@ export function Scanner({
       ) : !ready ? (
         <p className="m-6 rounded-lg bg-neutral-900 p-4">Le programme de fidélité n&apos;est pas encore configuré.{isOwner && <> Rendez-vous dans <Link href="/pro/carte/" className="underline">Ma carte</Link>.</>}</p>
       ) : screen.name === "scan" ? (
-        <main className="flex flex-1 flex-col gap-4 p-4">
+        <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 p-4">
           <div className="relative aspect-square w-full overflow-hidden rounded-2xl bg-black">
             <video ref={video} muted playsInline className="h-full w-full object-cover" />
             <div className="pointer-events-none absolute inset-[18%] rounded-2xl border-4 border-white/80" />
@@ -230,7 +230,7 @@ export function Scanner({
           </form>
         </main>
       ) : screen.name === "card" && card ? (
-        <main className="flex flex-1 flex-col gap-4 p-4">
+        <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 p-4">
           <div className="rounded-2xl bg-neutral-900 p-5">
             <p className="text-3xl font-semibold">{card.firstName}</p>
             <p className="mt-3 text-neutral-400">{card.program.type === "STAMPS" ? "Tampons" : "Points"}</p>
