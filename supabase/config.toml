@@ -15,7 +15,7 @@ enable_signup = false
 minimum_password_length = 10
 
 [auth.email]
-enable_signup = false
+enabled = true
 enable_confirmations = false
 
 # Toutes les fonctions vérifient elles-mêmes le jeton (caller() dans _shared/http.ts) ou sont publiques.

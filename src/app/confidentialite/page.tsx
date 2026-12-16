@@ -25,7 +25,7 @@ export default function Privacy() {
       <p>Tant que votre carte existe, c&apos;est-à-dire jusqu&apos;à ce que vous la supprimiez.</p>
       <h2>Qui y a accès ?</h2>
       <p>
-        Le commerce et ses employés, Zank Solutions pour la maintenance, et nos hébergeurs : Supabase (données stockées à Francfort, dans l&apos;Union
+        Le commerce et ses employés, Zank Solutions pour la maintenance, et nos hébergeurs : Supabase (données stockées en Irlande, dans l&apos;Union
         européenne) et GitHub (pages du site, sans aucune donnée client). Apple et Google reçoivent le contenu de la carte quand vous l&apos;ajoutez à leur Wallet. Rien n&apos;est vendu ni utilisé pour de
         la publicité.
       </p>

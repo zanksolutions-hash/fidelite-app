@@ -2,7 +2,7 @@
 
 - **Pages** : site statique (`npm run build` → `out/`) publié par GitHub Pages sur
   https://fidelite.zanksolutions.be (workflow `.github/workflows/pages.yml`, à chaque push sur `main`).
-- **Supabase** (projet gratuit, région Francfort) : base Postgres avec règles RLS, Auth (e-mail et
+- **Supabase** (projet gratuit, région Irlande, eu-west-1) : base Postgres avec règles RLS, Auth (e-mail et
   mot de passe), Storage (bucket `images`) et Edge Functions `comptes`, `notify`, `wallet`, `public`.
 - **Réveil** : Supabase gratuit se met en pause après 7 jours sans activité ; le workflow
   `.github/workflows/reveil.yml` fait une lecture chaque jour. GitHub coupe les tâches planifiées d'un
@@ -12,15 +12,15 @@ Les secrets ne sont posés que par l'administrateur. Claude ne les lit ni ne les
 
 ## 1. Projet Supabase
 
-1. https://supabase.com → **New project** : nom `zank-fidelite`, région **Central EU (Frankfurt)**,
+1. https://supabase.com → **New project** : nom `zank-fidelite`, région dans l'UE (en service : Irlande, `eu-west-1`),
    mot de passe de la base gardé dans le gestionnaire de mots de passe.
 2. Dans PowerShell, depuis `fidelite-app/` :
    ```powershell
    npx supabase login
    npx supabase link --project-ref <ref du projet>
-   npx supabase db push
+   npx supabase db push --remote
    npx supabase config push
-   npx supabase functions deploy
+   npx supabase functions deploy --use-api
    ```
    `db push` crée les tables, règles et fonctions (`supabase/migrations/`), `config push` règle Auth
    (pas d'inscription libre, mots de passe de 10 caractères au moins) et les fonctions.
