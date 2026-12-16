@@ -77,16 +77,15 @@ if (keyId) {
 }
 
 console.log(`Pass Type ID : ${vars.APPLE_PASS_TYPE_ID}\nTeam ID      : ${vars.APPLE_TEAM_ID}\nExpire le    : ${cert.validity.notAfter.toLocaleDateString("fr-BE")}\nClé APNs     : ${keyId ?? "non fournie (pas de mise à jour automatique des cartes)"}`);
-if (checkOnly) {
-  console.log("Fichiers corrects. Rien n'a été envoyé.");
-  process.exit(0);
-}
-const dir = mkdtempSync(join(tmpdir(), "fidelite-"));
-const file = join(dir, "secrets.env");
-try {
-  writeFileSync(file, Object.entries(vars).map(([k, v]) => `${k}=${v}`).join("\n") + "\n", { mode: 0o600 });
-  execSync(`npx --yes supabase secrets set --env-file "${file}" --remote=${ref} --yes`, { stdio: ["ignore", "ignore", "inherit"] });
-  console.log("Secrets Apple posés.");
-} finally {
-  rmSync(dir, { recursive: true, force: true });
+if (checkOnly) console.log("Fichiers corrects. Rien n'a été envoyé.");
+else {
+  const dir = mkdtempSync(join(tmpdir(), "fidelite-"));
+  const file = join(dir, "secrets.env");
+  try {
+    writeFileSync(file, Object.entries(vars).map(([k, v]) => `${k}=${v}`).join("\n") + "\n", { mode: 0o600 });
+    execSync(`npx --yes supabase secrets set --env-file "${file}" --remote=${ref} --yes`, { stdio: ["ignore", "ignore", "inherit"] });
+    console.log("Secrets Apple posés.");
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 }
