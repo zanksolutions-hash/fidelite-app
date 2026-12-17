@@ -24,8 +24,8 @@ export function BarChart({ title, data, unit }: { title: string; data: BarDatum[
           <div className="absolute inset-0 flex items-end gap-0.5" aria-hidden>
             {data.map((d) => (
               <div key={d.label} className="group relative flex h-full flex-1 items-end justify-center" tabIndex={0}>
-                <div className="w-full max-w-6 rounded-t bg-neutral-800 group-hover:bg-neutral-600 group-focus:bg-neutral-600" style={{ height: `${(d.value / top) * 100}%`, minHeight: d.value ? 2 : 0 }} />
-                <div className="pointer-events-none absolute bottom-full z-10 mb-1 hidden whitespace-nowrap rounded bg-neutral-900 px-2 py-1 text-xs text-white group-hover:block group-focus:block">
+                <div className="w-full max-w-6 rounded-t bg-nuit group-hover:bg-or group-focus:bg-or" style={{ height: `${(d.value / top) * 100}%`, minHeight: d.value ? 2 : 0 }} />
+                <div className="pointer-events-none absolute bottom-full z-10 mb-1 hidden whitespace-nowrap rounded bg-nuit px-2 py-1 text-xs text-white group-hover:block group-focus:block">
                   {d.label} : {d.value} {unit}
                 </div>
               </div>
