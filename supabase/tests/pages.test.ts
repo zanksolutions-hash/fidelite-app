@@ -111,6 +111,25 @@ describe("pages de l'étape 3", () => {
     await expect(rpc(s.a.owner, "login_email", ["lea.dubois-henin", "secret-123"])).rejects.toThrow();
   });
 
+  it("CRM admin : tableau de bord, utilisation, notes, journal ; refusés aux commerçants", async () => {
+    const d = await rpc<{ merchants: { id: string; scans30: number }[]; days: { day: string; scans: number }[] }>(s.admin, "admin_dashboard", []);
+    expect(d.days).toHaveLength(30);
+    expect(d.merchants.map((m) => m.id)).toEqual(expect.arrayContaining([s.a.id, s.b.id]));
+    expect(await rpc(s.admin, "admin_add_note", [s.a.id, "Appelé, très content."])).toMatchObject({ ok: true });
+    const u = await rpc<{ notes: { id: string; body: string }[]; days: unknown[] }>(s.admin, "admin_merchant_usage", [s.a.id]);
+    expect(u.notes[0].body).toBe("Appelé, très content.");
+    expect(u.days).toHaveLength(30);
+    await rpc(s.a.owner, "track_login", []);
+    const j = await rpc<{ action: string; merchant_id: string }[]>(s.admin, "admin_journal", [s.a.id, null]);
+    expect(j.some((l) => l.action === "user.login")).toBe(true);
+    expect(j.every((l) => l.merchant_id === s.a.id)).toBe(true);
+    await rpc(s.admin, "admin_delete_note", [u.notes[0].id]);
+    for (const fn of ["admin_dashboard", "admin_journal"]) await expect(rpc(s.a.owner, fn, fn === "admin_journal" ? [null, null] : [])).rejects.toThrow();
+    await expect(rpc(s.a.owner, "admin_merchant_usage", [s.a.id])).rejects.toThrow();
+    await expect(rpc(s.a.owner, "admin_add_note", [s.a.id, "x"])).rejects.toThrow();
+    await expect(as(s.a.owner, "select * from public.merchant_notes")).rejects.toThrow();
+  });
+
   it("cartes actives : créées ou passées en caisse depuis 12 mois", async () => {
     const c = await db();
     const count = async () => (await rpc<{ activeCards: number }>(s.admin, "admin_merchant", [s.a.id])).activeCards;

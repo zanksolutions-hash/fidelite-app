@@ -1,179 +1,127 @@
 "use client";
 
-import { AlertCircle, Search, Store, type LucideIcon } from "lucide-react";
+import { AlertCircle, ArrowRight, Clock, Moon, Palette, Store } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
-import { BillingBadge, toChase } from "@/components/billing-badge";
-import { extraPacks } from "@shared/billing.ts";
-import { supabase } from "@/lib/supabase";
-import { accessOf, type SubRow } from "./admin-data";
+import { BarChart } from "@/components/bar-chart";
+import { euros } from "@shared/billing.ts";
+import { toChase } from "@/components/billing-badge";
+import { accessOf, ago, daysSince, monthlyCents, shortDay, useDashboard, type Usage } from "./admin-data";
 
-type Overview = {
-  active: number;
-  installed: number;
-  scansToday: number;
-  merchants: { id: string; name: string; slug: string; status: string; created_at: string; customers: number; cards: number; activeCards: number; subscription: SubRow }[];
-};
+const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : one}`;
 
-type Filter = "all" | "chase" | "trial" | "paid" | "suspended";
-const FILTERS: { id: Filter; label: string }[] = [
-  { id: "all", label: "Tous" },
-  { id: "chase", label: "À relancer" },
-  { id: "trial", label: "En essai" },
-  { id: "paid", label: "Payés" },
-  { id: "suspended", label: "Suspendus" },
-];
-
-const shadow = "shadow-[0_1px_2px_rgba(20,33,61,0.06)] hover:shadow-[0_10px_24px_-14px_rgba(20,33,61,0.35)]";
-
-function Tile({ icon: Icon, title, hint, main, alert, href, onClick }: { icon: LucideIcon; title: string; hint: string; main?: boolean; alert?: boolean; href?: string; onClick?: () => void }) {
-  const cls = `group relative flex min-h-36 w-full flex-col overflow-hidden rounded-2xl p-6 text-left transition hover:-translate-y-0.5 ${
-    main ? "bg-nuit text-white shadow-[0_12px_30px_-12px_rgba(20,33,61,0.55)]" : `border bg-white ${shadow}`
-  }`;
-  const inner = (
-    <>
-      {main && <span className="absolute inset-x-6 top-0 h-0.5 bg-or" aria-hidden />}
-      <span className={`flex items-center justify-center rounded-xl ${main ? "size-14 bg-white/10 text-or" : alert ? "size-12 bg-red-50 text-red-700" : "size-12 bg-or-pale text-or-fonce"}`}>
-        <Icon className={main ? "size-8" : "size-6"} strokeWidth={1.6} aria-hidden />
-      </span>
-      <span className={`mt-auto pt-5 font-heading font-semibold tracking-tight ${main ? "text-3xl" : "text-2xl text-nuit"}`}>{title}</span>
-      <span className={`mt-1 text-sm ${main ? "text-white/65" : "text-muted-foreground"}`}>{hint}</span>
-    </>
-  );
-  return href ? (
-    <Link href={href} className={cls}>
-      {inner}
-    </Link>
-  ) : (
-    <button type="button" onClick={onClick} className={cls}>
-      {inner}
-    </button>
+function Kpi({ label, value, hint }: { label: string; value: string; hint?: string }) {
+  return (
+    <div className="rounded-2xl border bg-white p-5 shadow-[0_1px_2px_rgba(20,33,61,0.06)]">
+      <p className="text-sm text-muted-foreground">{label}</p>
+      <p className="mt-1 font-heading text-3xl font-semibold tracking-tight text-nuit tabular-nums">{value}</p>
+      {hint && <p className="mt-1 text-xs text-muted-foreground">{hint}</p>}
+    </div>
   );
 }
 
-// Accueil du super-admin : créer un commerçant, voir qui relancer, retrouver un commerce.
-export default function AdminHome() {
-  const [data, setData] = useState<Overview | null>(null);
-  const [error, setError] = useState(false);
-  const [filter, setFilter] = useState<Filter>("all");
-  const [q, setQ] = useState("");
-  useEffect(() => {
-    supabase()
-      .rpc("admin_overview")
-      .then(({ data, error }) => (error ? setError(true) : setData(data as Overview)));
-  }, []);
+function Watch({ icon: Icon, title, items, empty, tone }: { icon: typeof Clock; title: string; items: { m: Usage; why: string }[]; empty: string; tone: "red" | "amber" | "nuit" }) {
+  const badge = { red: "bg-red-50 text-red-700", amber: "bg-amber-50 text-amber-800", nuit: "bg-or-pale text-or-fonce" }[tone];
+  return (
+    <section className="rounded-2xl border bg-white p-5">
+      <h2 className="flex items-center gap-2 font-medium text-nuit">
+        <span className={`flex size-8 items-center justify-center rounded-lg ${badge}`}>
+          <Icon className="size-4" aria-hidden />
+        </span>
+        {title}
+        {items.length > 0 && <span className="ml-auto text-sm text-muted-foreground tabular-nums">{items.length}</span>}
+      </h2>
+      {items.length === 0 ? (
+        <p className="mt-3 text-sm text-muted-foreground">{empty}</p>
+      ) : (
+        <ul className="mt-3 divide-y text-sm">
+          {items.slice(0, 6).map(({ m, why }) => (
+            <li key={m.id}>
+              <Link href={`/admin/commercant/?id=${m.id}`} className="flex items-center gap-3 py-2 hover:text-nuit">
+                <span className="font-medium text-nuit">{m.name}</span>
+                <span className="ml-auto text-right text-muted-foreground">{why}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
 
-  const rows = useMemo(() => (data?.merchants ?? []).map((m) => ({ ...m, access: accessOf(m.subscription, m.created_at) })), [data]);
-  const isChase = (m: (typeof rows)[number]) => m.status === "active" && toChase(m.access);
-  const chase = rows.filter(isChase).length;
-  const shown = rows.filter((m) => {
-    const term = q.trim().toLowerCase();
-    if (term && !m.name.toLowerCase().includes(term) && !m.slug.includes(term)) return false;
-    if (filter === "chase") return isChase(m);
-    if (filter === "trial") return m.status === "active" && m.access.phase === "trial";
-    if (filter === "paid") return m.status === "active" && m.access.phase === "paid";
-    if (filter === "suspended") return m.status !== "active";
-    return true;
-  });
-
+// Tableau de bord du super-admin : chiffres clés, activité de 30 jours, commerçants à surveiller.
+export default function AdminDashboard() {
+  const { data, error } = useDashboard();
   if (error) return <p className="text-sm text-red-600">Chargement impossible. Rechargez la page.</p>;
   if (!data) return <p className="text-sm text-muted-foreground">Chargement…</p>;
 
-  const showChase = () => {
-    setFilter("chase");
-    document.getElementById("commercants")?.scrollIntoView({ behavior: "smooth" });
-  };
+  const live = data.merchants.filter((m) => m.status === "active");
+  const withAccess = live.map((m) => ({ m, access: accessOf(m.subscription, m.created_at) }));
+  const paid = withAccess.filter((x) => x.access.phase === "paid");
+  const trial = withAccess.filter((x) => x.access.phase === "trial");
+  const mrr = data.merchants.reduce((s, m) => s + monthlyCents(m), 0);
+  const activeCards = data.merchants.reduce((s, m) => s + m.activeCards, 0);
+  const installed = data.merchants.reduce((s, m) => s + m.installed, 0);
+  const scans30 = data.days.reduce((s, d) => s + d.scans, 0);
+  const cards30 = data.days.reduce((s, d) => s + d.cards, 0);
+  const today = data.days.at(-1);
+
+  const chase = withAccess
+    .filter((x) => toChase(x.access) && x.access.phase !== "trial")
+    .map(({ m, access }) => ({ m, why: access.phase === "readonly" ? "lecture seule" : access.phase === "grace" ? "paiement en retard" : `échéance dans ${plural(access.daysLeft, "jour", "jours")}` }));
+  const endingTrials = trial
+    .filter((x) => x.access.daysLeft <= 3)
+    .map(({ m, access }) => ({ m, why: access.daysLeft === 0 ? "finit aujourd'hui" : `finit dans ${plural(access.daysLeft, "jour", "jours")}` }));
+  const quiet = live
+    .filter((m) => m.hasProgram && (daysSince(m.lastScanAt) ?? daysSince(m.created_at)!) >= 14)
+    .map((m) => ({ m, why: m.lastScanAt ? `aucun passage depuis ${daysSince(m.lastScanAt)} j` : "aucun passage" }));
+  const setup = live.filter((m) => !m.hasProgram).map((m) => ({ m, why: `créé ${ago(m.created_at)}` }));
 
   return (
     <>
-      <title>Commerçants · Fideloo</title>
-      <h1 className="font-heading text-3xl font-semibold tracking-tight text-nuit">Votre activité</h1>
-
-      <div className="mt-5 grid gap-3 sm:grid-cols-[1.25fr_1fr]">
-        <Tile href="/admin/commercants/nouveau/" icon={Store} title="Nouveau commerçant" hint="Créer le compte et envoyer les identifiants" main />
-        <Tile
-          icon={AlertCircle}
-          title={chase ? `${chase} à relancer` : "Personne à relancer"}
-          hint={chase ? "Essai bientôt fini ou paiement en retard" : "Tous les abonnements sont à jour"}
-          alert={chase > 0}
-          onClick={showChase}
-        />
+      <title>Tableau de bord · Fideloo</title>
+      <div className="flex flex-wrap items-end gap-3">
+        <h1 className="font-heading text-3xl font-semibold tracking-tight text-nuit">Tableau de bord</h1>
+        <Link
+          href="/admin/commercants/nouveau/"
+          className="ml-auto inline-flex items-center gap-2 rounded-xl bg-nuit px-4 py-2.5 text-sm font-medium text-white shadow-[0_8px_20px_-10px_rgba(20,33,61,0.6)] hover:bg-nuit-2"
+        >
+          <Store className="size-4 text-or" aria-hidden />
+          Nouveau commerçant
+        </Link>
       </div>
 
-      <p className="mt-3 flex flex-wrap gap-x-6 gap-y-1 rounded-2xl border border-or/40 bg-or-pale/60 px-6 py-3 text-sm text-muted-foreground">
-        {[
-          [data.active, data.active > 1 ? "commerçants actifs" : "commerçant actif"],
-          [data.installed, data.installed > 1 ? "cartes installées" : "carte installée"],
-          [data.scansToday, data.scansToday > 1 ? "scans aujourd'hui" : "scan aujourd'hui"],
-        ].map(([n, label]) => (
-          <span key={label as string}>
-            <strong className="mr-1.5 font-heading text-xl text-nuit tabular-nums">{n}</strong>
-            {label}
-          </span>
-        ))}
-      </p>
+      <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <Kpi label="Revenu mensuel" value={euros(mrr)} hint={`${plural(paid.length, "commerçant payé", "commerçants payés")} · annuels ramenés au mois`} />
+        <Kpi label="Commerçants" value={String(live.length)} hint={`${paid.length} payés · ${trial.length} en essai${data.merchants.length > live.length ? ` · ${data.merchants.length - live.length} suspendus` : ""}`} />
+        <Kpi label="Cartes actives" value={String(activeCards)} hint={`${installed} dans un Wallet · ${cards30} nouvelles en 30 jours`} />
+        <Kpi label="Passages en caisse" value={String(scans30)} hint={`30 derniers jours · ${today?.scans ?? 0} aujourd'hui`} />
+      </div>
 
-      <section id="commercants" className="mt-10 scroll-mt-6">
-        <div className="flex flex-wrap items-center gap-3">
-          <h2 className="font-heading text-2xl font-semibold text-nuit">Commerçants</h2>
-          <label className="relative ml-auto w-full sm:w-64">
-            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-            <span className="sr-only">Rechercher un commerce</span>
-            <input
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-              placeholder="Rechercher…"
-              className="h-10 w-full rounded-xl border bg-white pr-3 pl-9 text-sm outline-none focus:border-or focus:ring-2 focus:ring-or/30"
-            />
-          </label>
-        </div>
-        <div className="mt-3 flex flex-wrap gap-2">
-          {FILTERS.map((f) => (
-            <button
-              key={f.id}
-              type="button"
-              onClick={() => setFilter(f.id)}
-              className={`rounded-full px-3.5 py-1.5 text-sm transition ${filter === f.id ? "bg-nuit text-white" : "border bg-white text-muted-foreground hover:text-nuit"}`}
-            >
-              {f.label}
-              {f.id === "chase" && chase > 0 && <span className="ml-1.5 rounded-full bg-or px-1.5 text-xs font-semibold text-nuit">{chase}</span>}
-            </button>
-          ))}
-        </div>
+      <div className="mt-4 grid gap-4 lg:grid-cols-2">
+        <BarChart title="Passages en caisse par jour" unit="passages" data={data.days.map((d) => ({ label: shortDay(d.day), short: shortDay(d.day), value: d.scans }))} />
+        <BarChart title="Nouvelles cartes par jour" unit="cartes" data={data.days.map((d) => ({ label: shortDay(d.day), short: shortDay(d.day), value: d.cards }))} />
+      </div>
+      <p className="mt-2 text-xs text-muted-foreground">Virements reçus sur 30 jours : {euros(data.payments30)}.</p>
 
-        {shown.length === 0 ? (
-          <p className="mt-6 rounded-2xl border border-dashed bg-white/60 p-6 text-center text-muted-foreground">
-            {rows.length === 0 ? "Aucun commerçant pour l'instant." : "Aucun commerce ne correspond."}
-          </p>
-        ) : (
-          <ul className="mt-4 space-y-2">
-            {shown.map((m) => (
-              <li key={m.id}>
-                <Link href={`/admin/commercant/?id=${m.id}`} className={`flex flex-wrap items-center gap-x-5 gap-y-2 rounded-2xl border bg-white px-5 py-4 transition ${shadow}`}>
-                  <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-nuit font-heading text-lg font-semibold text-or" aria-hidden>
-                    {m.name.trim().charAt(0).toUpperCase()}
-                  </span>
-                  <span className="min-w-40 flex-1">
-                    <span className="block font-semibold text-nuit">{m.name}</span>
-                    <span className="block text-sm text-muted-foreground">/c/?s={m.slug}</span>
-                  </span>
-                  <span className="text-sm text-muted-foreground">
-                    <strong className="font-heading text-lg text-nuit tabular-nums">{m.customers}</strong> clients
-                  </span>
-                  <span className="text-sm text-muted-foreground">
-                    <strong className="font-heading text-lg text-nuit tabular-nums">{m.activeCards}</strong> cartes actives
-                    {extraPacks(m.activeCards) > 0 && <span className="ml-1.5 rounded-full bg-or-pale px-2 py-0.5 text-xs font-medium text-or-fonce">+{extraPacks(m.activeCards)} lot{extraPacks(m.activeCards) > 1 ? "s" : ""}</span>}
-                  </span>
-                  <span className="flex items-center gap-2">
-                    <BillingBadge access={m.access} />
-                    {m.status !== "active" && <span className="rounded-full bg-red-50 px-2.5 py-0.5 text-xs font-medium text-red-700">Suspendu</span>}
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+      <h2 className="mt-10 font-heading text-2xl font-semibold text-nuit">À surveiller</h2>
+      <div className="mt-4 grid gap-4 md:grid-cols-2">
+        <Watch icon={AlertCircle} tone="red" title="À relancer" items={chase} empty="Tous les abonnements sont à jour." />
+        <Watch icon={Clock} tone="amber" title="Essais qui finissent" items={endingTrials} empty="Aucun essai ne finit dans les 3 jours." />
+        <Watch icon={Moon} tone="nuit" title="Commerces silencieux" items={quiet} empty="Tous les commerces ont scanné ces 14 derniers jours." />
+        <Watch icon={Palette} tone="nuit" title="Carte à configurer" items={setup} empty="Toutes les cartes sont prêtes." />
+      </div>
+
+      <div className="mt-8 flex flex-wrap gap-4 text-sm">
+        <Link href="/admin/commercants/" className="inline-flex items-center gap-1 font-medium text-nuit hover:text-or-fonce">
+          Tous les commerçants <ArrowRight className="size-4" aria-hidden />
+        </Link>
+        <Link href="/admin/utilisation/" className="inline-flex items-center gap-1 font-medium text-nuit hover:text-or-fonce">
+          Utilisation par commerce <ArrowRight className="size-4" aria-hidden />
+        </Link>
+        <Link href="/admin/journal/" className="inline-flex items-center gap-1 font-medium text-nuit hover:text-or-fonce">
+          Journal <ArrowRight className="size-4" aria-hidden />
+        </Link>
+      </div>
     </>
   );
 }

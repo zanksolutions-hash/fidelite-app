@@ -23,7 +23,8 @@ function DoneBox({ done }: { done: Done }) {
   );
 }
 
-export function AddStaffForm({ onDone }: { onDone: () => void }) {
+/** merchantId : seulement depuis l'admin (le responsable gère son propre commerce). */
+export function AddStaffForm({ onDone, merchantId }: { onDone: () => void; merchantId?: string }) {
   const [done, setDone] = useState<Done | null>(null);
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
@@ -32,7 +33,7 @@ export function AddStaffForm({ onDone }: { onDone: () => void }) {
     const form = e.currentTarget;
     const f = new FormData(form);
     setPending(true);
-    const r = await callFunction<Done>("comptes", { action: "create_staff", name: f.get("name"), email: f.get("email") });
+    const r = await callFunction<Done>("comptes", { action: "create_staff", name: f.get("name"), email: f.get("email"), merchantId });
     setPending(false);
     if (!r.ok) return setError(r.error);
     setError("");
@@ -59,13 +60,13 @@ export function AddStaffForm({ onDone }: { onDone: () => void }) {
   );
 }
 
-export function ResetStaffButton({ id }: { id: string }) {
+export function ResetStaffButton({ id, merchantId }: { id: string; merchantId?: string }) {
   const [done, setDone] = useState<Done | null>(null);
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
   async function reset() {
     setPending(true);
-    const r = await callFunction<Done>("comptes", { action: "reset_staff", userId: id });
+    const r = await callFunction<Done>("comptes", { action: "reset_staff", userId: id, merchantId });
     setPending(false);
     if (!r.ok) return setError(r.error);
     setDone(r);

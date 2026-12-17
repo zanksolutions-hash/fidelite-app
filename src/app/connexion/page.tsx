@@ -45,6 +45,8 @@ export default function LoginPage() {
       setError(error.status === 429 ? "Trop de tentatives. Réessayez dans quelques minutes." : "Identifiant ou mot de passe incorrect.");
       return;
     }
+    // Dernière connexion et journal (suivi dans l'admin).
+    await supabase().rpc("track_login");
     await reload();
     setPending(false);
   }

@@ -1,5 +1,5 @@
 // Comptes : création des commerces et de leur responsable (super-admin), employés
-// (responsable), mots de passe provisoires. Supabase Auth ne crée de compte qu'avec la clé
+// (responsable ou super-admin, pour le compte d'un commerce), mots de passe provisoires. Supabase Auth ne crée de compte qu'avec la clé
 // secrète : c'est pour cela que ces opérations passent par ici et pas par le navigateur.
 import { adminClient, audit, BusinessError, caller, fail, json, serve, type Caller } from "../_shared/http.ts";
 import { credentialsEmail, firstError, MAX_STAFF, merchantInput, staffInput } from "../_shared/inputs.ts";
@@ -18,9 +18,9 @@ serve(async (req) => {
     create_merchant: adminOnly(createMerchant),
     reset_owner: adminOnly(resetOwner),
     delete_merchant: adminOnly(deleteMerchant),
-    create_staff: ownerOnly(createStaff),
-    reset_staff: ownerOnly(resetStaff),
-    delete_staff: ownerOnly(deleteStaff),
+    create_staff: staffManager(createStaff),
+    reset_staff: staffManager(resetStaff),
+    delete_staff: staffManager(deleteStaff),
   };
   const h = handlers[String(body.action)];
   return h ? h(me, body) : fail("Action inconnue", "ACTION");
@@ -28,8 +28,19 @@ serve(async (req) => {
 
 const adminOnly = (f: (me: Caller, b: Body) => Promise<Response>) => (me: Caller, b: Body) =>
   me.role === "super_admin" ? f(me, b) : Promise.resolve(fail("Accès refusé", "FORBIDDEN", 403));
-const ownerOnly = (f: (me: Caller, b: Body) => Promise<Response>) => (me: Caller, b: Body) =>
-  me.role === "owner" && me.merchant_id && me.merchantActive ? f(me, b) : Promise.resolve(fail("Accès refusé", "FORBIDDEN", 403));
+/**
+ * Employés : le responsable gère ceux de son commerce ; le super-admin ceux du commerce passé
+ * en merchantId (à distance, depuis la fiche du commerçant).
+ */
+const staffManager = (f: (me: Caller, b: Body, merchantId: string) => Promise<Response>) => async (me: Caller, b: Body) => {
+  if (me.role === "owner" && me.merchant_id && me.merchantActive) return f(me, b, me.merchant_id);
+  if (me.role === "super_admin") {
+    const id = uuid(b.merchantId);
+    const { data } = id ? await db().from("merchants").select("id").eq("id", id).maybeSingle() : { data: null };
+    return data ? f(me, b, data.id) : fail("Commerce introuvable.", "NOT_FOUND");
+  }
+  return fail("Accès refusé", "FORBIDDEN", 403);
+};
 
 const db = () => adminClient();
 const uuid = (v: unknown) => (typeof v === "string" && /^[0-9a-f-]{36}$/i.test(v) ? v : null);
@@ -135,36 +146,41 @@ async function deleteMerchant(me: Caller, b: Body) {
   return json({ ok: true });
 }
 
-async function createStaff(me: Caller, b: Body) {
+async function createStaff(me: Caller, b: Body, merchantId: string) {
   const parsed = staffInput.safeParse(b);
   if (!parsed.success) return fail(firstError(parsed.error));
-  const merchantId = me.merchant_id!;
   const { count } = await db().from("profiles").select("id", { count: "exact", head: true }).eq("merchant_id", merchantId).eq("role", "staff");
   if ((count ?? 0) >= MAX_STAFF) return fail(`${MAX_STAFF} employés au plus.`, "LIMIT");
   const { userId, tempPassword, username } = await createAccount({ ...parsed.data, role: "staff", merchantId });
-  await audit({ action: "staff.create", actorId: me.id, merchantId, targetType: "User", targetId: userId });
-  return json({ ok: true, userId, email: parsed.data.email, username, tempPassword });
+  await audit({ action: "staff.create", actorId: me.id, merchantId, targetType: "User", targetId: userId, details: { name: parsed.data.name } });
+  // Créé par le super-admin : l'employé reçoit ses accès par e-mail.
+  let mailed = false;
+  if (me.role === "super_admin") {
+    const { data: m } = await db().from("merchants").select("name").eq("id", merchantId).single();
+    mailed = await mailCredentials(m!.name, parsed.data.name, parsed.data.email, username, tempPassword);
+  }
+  return json({ ok: true, userId, email: parsed.data.email, username, tempPassword, mailed });
 }
 
-async function staffOf(me: Caller, b: Body) {
+async function staffOf(merchantId: string, b: Body) {
   const id = uuid(b.userId);
   if (!id) return null;
-  const { data } = await db().from("profiles").select("id, email, username").eq("id", id).eq("merchant_id", me.merchant_id!).eq("role", "staff").maybeSingle();
+  const { data } = await db().from("profiles").select("id, email, username").eq("id", id).eq("merchant_id", merchantId).eq("role", "staff").maybeSingle();
   return data;
 }
 
-async function resetStaff(me: Caller, b: Body) {
-  const staff = await staffOf(me, b);
+async function resetStaff(me: Caller, b: Body, merchantId: string) {
+  const staff = await staffOf(merchantId, b);
   if (!staff) return fail("Employé introuvable.", "NOT_FOUND");
   const tempPassword = await newTempPassword(staff.id);
-  await audit({ action: "staff.reset_password", actorId: me.id, merchantId: me.merchant_id, targetType: "User", targetId: staff.id });
+  await audit({ action: "staff.reset_password", actorId: me.id, merchantId, targetType: "User", targetId: staff.id });
   return json({ ok: true, email: staff.email, username: staff.username, tempPassword });
 }
 
-async function deleteStaff(me: Caller, b: Body) {
-  const staff = await staffOf(me, b);
+async function deleteStaff(me: Caller, b: Body, merchantId: string) {
+  const staff = await staffOf(merchantId, b);
   if (!staff) return fail("Employé introuvable.", "NOT_FOUND");
-  await audit({ action: "staff.delete", actorId: me.id, merchantId: me.merchant_id, targetType: "User", targetId: staff.id });
+  await audit({ action: "staff.delete", actorId: me.id, merchantId, targetType: "User", targetId: staff.id });
   const { error } = await db().auth.admin.deleteUser(staff.id);
   if (error) throw error;
   return json({ ok: true });
