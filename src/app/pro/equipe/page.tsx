@@ -6,14 +6,14 @@ import { useMerchant } from "@/lib/merchant-context";
 import { callFunction, supabase } from "@/lib/supabase";
 import { AddStaffForm, ResetStaffButton } from "./staff-forms";
 
-type Staff = { id: string; name: string; email: string; last_login_at: string | null };
+type Staff = { id: string; name: string; email: string; username: string; last_login_at: string | null };
 
 export default function TeamPage() {
   const { merchant } = useMerchant();
   const [staff, setStaff] = useState<Staff[] | null>(null);
   const [error, setError] = useState("");
   const load = useCallback(async () => {
-    const { data } = await supabase().from("profiles").select("id, name, email, last_login_at").eq("merchant_id", merchant.id).eq("role", "staff").order("created_at");
+    const { data } = await supabase().from("profiles").select("id, name, email, username, last_login_at").eq("merchant_id", merchant.id).eq("role", "staff").order("created_at");
     setStaff(data ?? []);
   }, [merchant.id]);
   useEffect(() => {
@@ -41,7 +41,7 @@ export default function TeamPage() {
             <div className="min-w-0">
               <p className="font-medium">{s.name}</p>
               <p className="text-sm text-neutral-500">
-                {s.email} · {s.last_login_at ? `dernière connexion le ${new Date(s.last_login_at).toLocaleDateString("fr-BE")}` : "jamais connecté"}
+                identifiant {s.username} · {s.email} · {s.last_login_at ? `dernière connexion le ${new Date(s.last_login_at).toLocaleDateString("fr-BE")}` : "jamais connecté"}
               </p>
             </div>
             <div className="ml-auto flex items-start gap-2">

@@ -93,6 +93,24 @@ describe("pages de l'étape 3", () => {
     await expect(rpc(s.a.owner, "admin_merchant", [s.b.id])).rejects.toThrow();
   });
 
+  it("identifiant prénom.nom : sans accents, unique, connexion seulement avec le bon mot de passe", async () => {
+    const c = await db();
+    const add = async (name: string) => {
+      const [u] = (await c.query("insert into auth.users (email, encrypted_password) values ($1, extensions.crypt('secret-123', extensions.gen_salt('bf'))) returning id", [`${crypto.randomUUID()}@exemple.test`])).rows;
+      const [p] = (await c.query("insert into public.profiles (id, email, name, role, merchant_id) select id, email, $2, 'staff', $3 from auth.users where id = $1 returning username, email", [u.id, name, s.a.id])).rows;
+      return p as { username: string; email: string };
+    };
+    const one = await add("Léa Dubois-Hénin");
+    const two = await add("Léa Dubois-Hénin");
+    expect(one.username).toBe("lea.dubois-henin");
+    expect(two.username).toBe("lea.dubois-henin2");
+    const login = async (u: string, pw: string) => (await c.query("select public.login_email($1, $2) as e", [u, pw])).rows[0].e;
+    expect(await login("Lea.Dubois-Henin", "secret-123")).toBe(one.email);
+    expect(await login("lea.dubois-henin", "mauvais")).toBeNull();
+    expect(await login("personne.inconnue", "secret-123")).toBeNull();
+    await expect(rpc(s.a.owner, "login_email", ["lea.dubois-henin", "secret-123"])).rejects.toThrow();
+  });
+
   it("cartes actives : créées ou passées en caisse depuis 12 mois", async () => {
     const c = await db();
     const count = async () => (await rpc<{ activeCards: number }>(s.admin, "admin_merchant", [s.a.id])).activeCards;

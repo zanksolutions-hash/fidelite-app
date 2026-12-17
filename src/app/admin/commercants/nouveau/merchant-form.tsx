@@ -20,7 +20,7 @@ function Field({ name, label, error, ...props }: { name: string; label: string; 
 }
 
 export function MerchantForm() {
-  const [done, setDone] = useState<{ merchantId: string; email: string; tempPassword: string; mailed: boolean } | null>(null);
+  const [done, setDone] = useState<{ merchantId: string; email: string; username: string; tempPassword: string; mailed: boolean } | null>(null);
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
   const [slug, setSlug] = useState("");
@@ -31,7 +31,7 @@ export function MerchantForm() {
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setPending(true);
-    const r = await callFunction<{ merchantId: string; email: string; tempPassword: string; mailed: boolean }>("comptes", {
+    const r = await callFunction<{ merchantId: string; email: string; username: string; tempPassword: string; mailed: boolean }>("comptes", {
       action: "create_merchant",
       ...Object.fromEntries(new FormData(e.currentTarget)),
     });

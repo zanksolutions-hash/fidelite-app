@@ -10,13 +10,13 @@ import { callFunction, rpc } from "@/lib/supabase";
 import { CredentialsResult } from "../credentials-result";
 
 export function ResendCredentials({ merchantId }: { merchantId: string }) {
-  const [done, setDone] = useState<{ email: string; tempPassword: string; mailed: boolean } | null>(null);
+  const [done, setDone] = useState<{ email: string; username: string; tempPassword: string; mailed: boolean } | null>(null);
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
   if (done) return <CredentialsResult done={{ ...done, merchantId }} />;
   async function run() {
     setPending(true);
-    const r = await callFunction<{ email: string; tempPassword: string; mailed: boolean }>("comptes", { action: "reset_owner", merchantId });
+    const r = await callFunction<{ email: string; username: string; tempPassword: string; mailed: boolean }>("comptes", { action: "reset_owner", merchantId });
     setPending(false);
     if (!r.ok) return setError(r.error);
     setDone(r);

@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { supabase } from "@/lib/supabase";
+import { callFunction, supabase } from "@/lib/supabase";
 import { homeFor, useSession } from "@/lib/session";
 
 export default function LoginPage() {
@@ -26,13 +26,23 @@ export default function LoginPage() {
     const form = new FormData(e.currentTarget);
     setPending(true);
     setError("");
-    const { error } = await supabase().auth.signInWithPassword({
-      email: String(form.get("email") ?? "").trim().toLowerCase(),
-      password: String(form.get("password") ?? ""),
-    });
+    const login = String(form.get("login") ?? "").trim().toLowerCase();
+    const password = String(form.get("password") ?? "");
+    let email = login;
+    if (!login.includes("@")) {
+      // Identifiant prénom.nom : la fonction renvoie l'e-mail du compte si le mot de passe est bon.
+      const r = await callFunction<{ email: string }>("public", { action: "login", username: login, password });
+      if (!r.ok) {
+        setPending(false);
+        setError(r.code === "RATE" ? "Trop de tentatives. Réessayez dans quelques minutes." : "Identifiant ou mot de passe incorrect.");
+        return;
+      }
+      email = r.email;
+    }
+    const { error } = await supabase().auth.signInWithPassword({ email, password });
     if (error) {
       setPending(false);
-      setError(error.status === 429 ? "Trop de tentatives. Réessayez dans quelques minutes." : "E-mail ou mot de passe incorrect.");
+      setError(error.status === 429 ? "Trop de tentatives. Réessayez dans quelques minutes." : "Identifiant ou mot de passe incorrect.");
       return;
     }
     await reload();
@@ -49,8 +59,9 @@ export default function LoginPage() {
         <CardContent>
           <form onSubmit={submit} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="email">E-mail</Label>
-              <Input id="email" name="email" type="email" autoComplete="username" required autoFocus />
+              <Label htmlFor="login">Identifiant</Label>
+              <Input id="login" name="login" autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} placeholder="prenom.nom" required autoFocus />
+              <p className="text-xs text-muted-foreground">Votre identifiant prénom.nom, ou votre e-mail.</p>
             </div>
             <div className="space-y-2">
               <Label htmlFor="password">Mot de passe</Label>

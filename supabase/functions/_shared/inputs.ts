@@ -27,7 +27,7 @@ export const staffInput = z.object({
 /** Premier message d'erreur d'une validation zod. */
 export const firstError = (e: z.ZodError) => e.issues[0]?.message ?? "Formulaire invalide";
 
-export function credentialsEmail(p: { appName: string; appUrl: string; merchantName: string; name: string; email: string; tempPassword: string }) {
+export function credentialsEmail(p: { appName: string; appUrl: string; merchantName: string; name: string; email: string; username: string; tempPassword: string }) {
   const host = p.appUrl.replace(/^https?:\/\//, "");
   const texte = [
     `Bonjour ${p.name},`,
@@ -36,7 +36,7 @@ export function credentialsEmail(p: { appName: string; appUrl: string; merchantN
     ``,
     `VOS ACCÈS`,
     `Adresse : ${p.appUrl}/connexion/`,
-    `E-mail : ${p.email}`,
+    `Identifiant : ${p.username} (ou votre e-mail ${p.email})`,
     `Mot de passe provisoire : ${p.tempPassword}`,
     `À la première connexion, vous choisirez votre propre mot de passe.`,
     ``,

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 /** Affiche une seule fois les identifiants provisoires après création ou renvoi. */
-export function CredentialsResult({ done }: { done: { merchantId: string; email: string; tempPassword: string; mailed: boolean } }) {
+export function CredentialsResult({ done }: { done: { merchantId: string; email: string; username: string; tempPassword: string; mailed: boolean } }) {
   return (
     <Alert>
       <AlertTitle>Identifiants prêts</AlertTitle>
@@ -13,6 +13,8 @@ export function CredentialsResult({ done }: { done: { merchantId: string; email:
             : `E-mail non envoyé : transmettez-les vous-même à ${done.email}.`}
         </p>
         <p className="font-mono text-sm">
+          Identifiant : {done.username}
+          <br />
           E-mail : {done.email}
           <br />
           Mot de passe provisoire : <strong>{done.tempPassword}</strong>

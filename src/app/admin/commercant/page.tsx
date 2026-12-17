@@ -29,7 +29,7 @@ type Detail = {
   activeCards: number;
   locations: number;
   subscription: SubRow;
-  users: { id: string; name: string; email: string; role: string; last_login_at: string | null }[];
+  users: { id: string; name: string; email: string; username: string; role: string; last_login_at: string | null }[];
   payments: { id: string; amount_cents: number; paid_at: string; plan: "monthly" | "yearly"; period_end: string; note: string | null }[];
   logs: { id: string; action: string; created_at: string }[];
 };
@@ -140,7 +140,7 @@ function MerchantFiche() {
         <CardContent className="space-y-1 text-sm">
           {merchant.users.map((u) => (
             <div key={u.id}>
-              {u.name} · {u.email} · {u.role === "owner" ? "responsable" : "employé"}
+              {u.name} · {u.username} · {u.email} · {u.role === "owner" ? "responsable" : "employé"}
               {u.last_login_at ? ` · dernière connexion ${fmt.format(new Date(u.last_login_at))}` : " · jamais connecté"}
             </div>
           ))}

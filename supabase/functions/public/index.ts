@@ -2,6 +2,7 @@
 //   signup   inscription à la carte d'un commerce (consentement obligatoire)
 //   recover  lien de la carte renvoyé par e-mail (carte perdue)
 //   delete   droit à l'effacement depuis la page de la carte
+//   login    identifiant prénom.nom + mot de passe → e-mail du compte (puis connexion normale)
 //   forgot   lien « mot de passe oublié » pour un compte commerçant, employé ou admin
 // Les réponses ne révèlent jamais si une adresse est cliente d'un commerce.
 import { APP_NAME, APP_URL } from "../_shared/env.ts";
@@ -9,7 +10,7 @@ import { deactivateObject, googleConfig } from "../_shared/google-wallet.ts";
 import { adminClient, audit, clientIp, fail, json, rateOk, serve } from "../_shared/http.ts";
 import { sendMail } from "../_shared/mail.ts";
 
-type Body = { action?: unknown; slug?: unknown; firstName?: unknown; email?: unknown; consent?: unknown; token?: unknown; counter?: unknown };
+type Body = { action?: unknown; username?: unknown; password?: unknown; slug?: unknown; firstName?: unknown; email?: unknown; consent?: unknown; token?: unknown; counter?: unknown };
 type Done<T> = { ok: true; data: T } | { ok: false; code: string };
 
 const SLUG_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -86,6 +87,19 @@ serve(async (req) => {
     if (r?.tokens.length) await sendMail(cardMail(r.merchantName, email, r.tokens.map(cardUrl)));
     // Même réponse dans tous les cas : on ne révèle pas qui est client.
     return json({ ok: true, sent: true });
+  }
+
+  if (b.action === "login") {
+    const username = str(b.username).toLowerCase();
+    const password = typeof b.password === "string" ? b.password : "";
+    const wrong = () => fail("Identifiant ou mot de passe incorrect.", "LOGIN", 401);
+    if (!/^[a-z0-9.-]{1,64}$/.test(username) || !password || password.length > 200) return wrong();
+    // 10 essais par minute et par connexion, 10 par quart d'heure et par identifiant.
+    if (!(await rateOk(`login:${ip}`, 10, 60)) || !(await rateOk(`login:${username}`, 10, 900)))
+      return fail("Trop de tentatives. Réessayez dans quelques minutes.", "RATE", 429);
+    const { data, error } = await db.rpc("login_email", { p_username: username, p_password: password });
+    if (error) throw error;
+    return data ? json({ ok: true, email: data as string }) : wrong();
   }
 
   if (b.action === "forgot") {

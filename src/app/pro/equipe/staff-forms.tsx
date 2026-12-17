@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { callFunction } from "@/lib/supabase";
 
-type Done = { email: string; tempPassword: string; mailed?: boolean };
+type Done = { email: string; username: string; tempPassword: string; mailed?: boolean };
 
 /** Mot de passe provisoire affiché une seule fois. */
 function DoneBox({ done }: { done: Done }) {
@@ -15,7 +15,7 @@ function DoneBox({ done }: { done: Done }) {
     <Alert>
       <AlertDescription>
         <p>
-          Accès de <strong>{done.email}</strong>, mot de passe provisoire : <code className="rounded bg-neutral-100 px-1.5 py-0.5 font-mono">{done.tempPassword}</code>
+          Identifiant de connexion : <strong>{done.username}</strong> (ou {done.email}), mot de passe provisoire : <code className="rounded bg-neutral-100 px-1.5 py-0.5 font-mono">{done.tempPassword}</code>
         </p>
         <p className="mt-1 text-sm">{done.mailed ? "Envoyé par e-mail." : "Transmettez-le vous-même à l'employé."} Il ne sera plus affiché.</p>
       </AlertDescription>

@@ -42,15 +42,18 @@ async function createAccount(p: { email: string; name: string; role: "owner" | "
     if (/already|exists|registered/i.test(error?.message ?? "")) throw new BusinessError("Un compte existe déjà avec cet e-mail.", "EMAIL_TAKEN");
     throw error ?? new Error("createUser");
   }
-  const { error: e2 } = await db()
+  // L'identifiant prénom.nom est posé par la base (déclencheur profiles_username).
+  const { data: row, error: e2 } = await db()
     .from("profiles")
-    .insert({ id: data.user.id, email: p.email, name: p.name, role: p.role, merchant_id: p.merchantId, must_change_password: true });
+    .insert({ id: data.user.id, email: p.email, name: p.name, role: p.role, merchant_id: p.merchantId, must_change_password: true })
+    .select("username")
+    .single();
   if (e2) {
     await db().auth.admin.deleteUser(data.user.id);
     if (e2.code === "23505") throw new BusinessError("Un compte existe déjà avec cet e-mail.", "EMAIL_TAKEN");
     throw e2;
   }
-  return { userId: data.user.id, tempPassword };
+  return { userId: data.user.id, tempPassword, username: row.username as string };
 }
 
 /** Nouveau mot de passe provisoire : l'ancien ne marche plus, choix obligatoire à la connexion. */
@@ -62,8 +65,8 @@ async function newTempPassword(userId: string) {
   return tempPassword;
 }
 
-async function mailCredentials(merchantName: string, name: string, email: string, tempPassword: string) {
-  return sendMail(credentialsEmail({ appName: APP_NAME(), appUrl: APP_URL(), merchantName, name, email, tempPassword }));
+async function mailCredentials(merchantName: string, name: string, email: string, username: string, tempPassword: string) {
+  return sendMail(credentialsEmail({ appName: APP_NAME(), appUrl: APP_URL(), merchantName, name, email, username, tempPassword }));
 }
 
 async function createMerchant(me: Caller, b: Body) {
@@ -87,8 +90,8 @@ async function createMerchant(me: Caller, b: Body) {
     throw e;
   }
   await audit({ action: "merchant.create", actorId: me.id, merchantId: m.id, targetType: "Merchant", targetId: m.id, details: { name: m.name, slug: input.slug } });
-  const mailed = await mailCredentials(m.name, input.ownerName, input.ownerEmail, account.tempPassword);
-  return json({ ok: true, merchantId: m.id, email: input.ownerEmail, tempPassword: account.tempPassword, mailed });
+  const mailed = await mailCredentials(m.name, input.ownerName, input.ownerEmail, account.username, account.tempPassword);
+  return json({ ok: true, merchantId: m.id, email: input.ownerEmail, username: account.username, tempPassword: account.tempPassword, mailed });
 }
 
 async function resetOwner(me: Caller, b: Body) {
@@ -96,7 +99,7 @@ async function resetOwner(me: Caller, b: Body) {
   if (!merchantId) return fail("Commerce introuvable.", "NOT_FOUND");
   const { data: owner } = await db()
     .from("profiles")
-    .select("id, name, email, merchants(name)")
+    .select("id, name, email, username, merchants(name)")
     .eq("merchant_id", merchantId)
     .eq("role", "owner")
     .order("created_at")
@@ -106,8 +109,8 @@ async function resetOwner(me: Caller, b: Body) {
   const tempPassword = await newTempPassword(owner.id);
   await audit({ action: "merchant.reset_password", actorId: me.id, merchantId, targetType: "User", targetId: owner.id });
   const merchantName = (owner as unknown as { merchants: { name: string } }).merchants.name;
-  const mailed = await mailCredentials(merchantName, owner.name, owner.email, tempPassword);
-  return json({ ok: true, email: owner.email, tempPassword, mailed });
+  const mailed = await mailCredentials(merchantName, owner.name, owner.email, owner.username, tempPassword);
+  return json({ ok: true, email: owner.email, username: owner.username, tempPassword, mailed });
 }
 
 /** Suppression définitive : comptes Auth, images, puis le commerce (cascade sur le reste). Le journal reste. */
@@ -138,15 +141,15 @@ async function createStaff(me: Caller, b: Body) {
   const merchantId = me.merchant_id!;
   const { count } = await db().from("profiles").select("id", { count: "exact", head: true }).eq("merchant_id", merchantId).eq("role", "staff");
   if ((count ?? 0) >= MAX_STAFF) return fail(`${MAX_STAFF} employés au plus.`, "LIMIT");
-  const { userId, tempPassword } = await createAccount({ ...parsed.data, role: "staff", merchantId });
+  const { userId, tempPassword, username } = await createAccount({ ...parsed.data, role: "staff", merchantId });
   await audit({ action: "staff.create", actorId: me.id, merchantId, targetType: "User", targetId: userId });
-  return json({ ok: true, userId, email: parsed.data.email, tempPassword });
+  return json({ ok: true, userId, email: parsed.data.email, username, tempPassword });
 }
 
 async function staffOf(me: Caller, b: Body) {
   const id = uuid(b.userId);
   if (!id) return null;
-  const { data } = await db().from("profiles").select("id, email").eq("id", id).eq("merchant_id", me.merchant_id!).eq("role", "staff").maybeSingle();
+  const { data } = await db().from("profiles").select("id, email, username").eq("id", id).eq("merchant_id", me.merchant_id!).eq("role", "staff").maybeSingle();
   return data;
 }
 
@@ -155,7 +158,7 @@ async function resetStaff(me: Caller, b: Body) {
   if (!staff) return fail("Employé introuvable.", "NOT_FOUND");
   const tempPassword = await newTempPassword(staff.id);
   await audit({ action: "staff.reset_password", actorId: me.id, merchantId: me.merchant_id, targetType: "User", targetId: staff.id });
-  return json({ ok: true, email: staff.email, tempPassword });
+  return json({ ok: true, email: staff.email, username: staff.username, tempPassword });
 }
 
 async function deleteStaff(me: Caller, b: Body) {
