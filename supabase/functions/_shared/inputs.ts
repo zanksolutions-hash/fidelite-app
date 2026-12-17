@@ -28,20 +28,40 @@ export const staffInput = z.object({
 export const firstError = (e: z.ZodError) => e.issues[0]?.message ?? "Formulaire invalide";
 
 export function credentialsEmail(p: { appName: string; appUrl: string; merchantName: string; name: string; email: string; tempPassword: string }) {
+  const host = p.appUrl.replace(/^https?:\/\//, "");
   const texte = [
     `Bonjour ${p.name},`,
     ``,
     `Votre espace ${p.appName} pour « ${p.merchantName} » est prêt.`,
     ``,
-    `Adresse de connexion : ${p.appUrl}/connexion/`,
+    `VOS ACCÈS`,
+    `Adresse : ${p.appUrl}/connexion/`,
     `E-mail : ${p.email}`,
     `Mot de passe provisoire : ${p.tempPassword}`,
+    `À la première connexion, vous choisirez votre propre mot de passe.`,
     ``,
-    `Vous devrez choisir votre propre mot de passe à la première connexion.`,
+    `INSTALLER ${p.appName.toUpperCase()} SUR L'ÉCRAN D'ACCUEIL`,
+    `Aucune application à télécharger : une icône suffit, comme une appli.`,
+    ``,
+    `Sur iPhone ou iPad :`,
+    `1. Ouvrez ${host} dans Safari (pas dans une autre application).`,
+    `2. Touchez le bouton Partager (le carré avec une flèche vers le haut), en bas de l'écran.`,
+    `3. Faites défiler et touchez « Sur l'écran d'accueil », puis « Ajouter ».`,
+    `4. Ouvrez l'icône ${p.appName} et connectez-vous.`,
+    ``,
+    `Sur Android :`,
+    `1. Ouvrez ${host} dans Chrome.`,
+    `2. Touchez le menu (les trois points en haut à droite).`,
+    `3. Touchez « Ajouter à l'écran d'accueil » ou « Installer l'application », puis confirmez.`,
+    `4. Ouvrez l'icône ${p.appName} et connectez-vous.`,
+    ``,
+    `Sur une tablette posée au comptoir, faites de même : l'écran « Nouveau client » y affiche le QR à scanner par vos clients.`,
+    ``,
+    `Une question ? Répondez simplement à cet e-mail.`,
     ``,
     `Zank Solutions`,
   ].join("\n");
-  return { a: p.email, sujet: `Vos accès ${p.appName}`, texte };
+  return { a: p.email, sujet: `Bienvenue sur ${p.appName} : vos accès`, texte };
 }
 
 // Points de vente. Apple n'utilise que 10 positions par pass : on s'y limite.
