@@ -196,3 +196,12 @@ describe("pages publiques", () => {
     expect(withProgramType(null)).toBeNull();
   });
 });
+
+describe("tarif des cartes", async () => {
+  const { extraPacks, packsCents, PLANS } = await import("@shared/billing.ts");
+  it("200 cartes comprises, puis lots de 100 à 5 €", () => {
+    expect([0, 200, 201, 300, 301, 380].map(extraPacks)).toEqual([0, 0, 1, 1, 2, 2]);
+    expect(packsCents(380)).toBe(1000);
+    expect(PLANS.yearly.cents).toBe(PLANS.monthly.cents * 11);
+  });
+});

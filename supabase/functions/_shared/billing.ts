@@ -12,9 +12,27 @@ export const TRIAL_DAYS = 7;
 export const GRACE_DAYS = 14;
 export const PAYMENT_DAYS = 15; // délai de paiement des factures
 export const PLANS: Record<BillingPlan, { label: string; cents: number; months: number }> = {
-  monthly: { label: "Mensuel", cents: 1470, months: 1 },
-  yearly: { label: "Annuel (1 mois offert)", cents: 16170, months: 12 },
+  monthly: { label: "Mensuel", cents: 1490, months: 1 },
+  yearly: { label: "Annuel (1 mois offert)", cents: 16390, months: 12 },
 };
+
+/**
+ * Cartes (tarif du 17/12/2026) : chaque forfait comprend 200 cartes actives (créées ou passées en
+ * caisse au cours des 12 derniers mois, compte fait en SQL par private.active_cards). Au-delà,
+ * lots de 100 cartes à 5 € (5 centimes la carte), ajoutés chaque mois, forfait annuel compris.
+ */
+export const INCLUDED_CARDS = 200;
+export const PACK_SIZE = 100;
+export const PACK_CENTS = 500;
+
+export function extraPacks(activeCards: number) {
+  return Math.max(0, Math.ceil((activeCards - INCLUDED_CARDS) / PACK_SIZE));
+}
+
+/** Montant des lots de cartes pour un mois. */
+export function packsCents(activeCards: number) {
+  return extraPacks(activeCards) * PACK_CENTS;
+}
 
 const DAY = 86_400_000;
 

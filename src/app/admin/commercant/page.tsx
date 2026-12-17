@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useState } from "react";
-import { euros, PLANS } from "@shared/billing.ts";
+import { euros, extraPacks, INCLUDED_CARDS, PACK_CENTS, PACK_SIZE, packsCents, PLANS } from "@shared/billing.ts";
 import { BillingBadge } from "@/components/billing-badge";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -26,6 +26,7 @@ type Detail = {
   has_program: boolean;
   customers: number;
   cards: number;
+  activeCards: number;
   locations: number;
   subscription: SubRow;
   users: { id: string; name: string; email: string; role: string; last_login_at: string | null }[];
@@ -96,11 +97,22 @@ function MerchantFiche() {
             <div>Formule : {PLANS[sub?.plan ?? "monthly"].label}</div>
             <div>Fin de l&apos;essai : {day(sub ? new Date(sub.trial_ends_at) : access.accessEnd)}</div>
             <div>Payé jusqu&apos;au : {sub?.paid_until ? day(new Date(sub.paid_until)) : "—"}</div>
+            <div>
+              Cartes actives : {merchant.activeCards} (forfait {INCLUDED_CARDS})
+            </div>
+            <div>
+              Lots en plus : {extraPacks(merchant.activeCards)} × {PACK_SIZE} cartes ={" "}
+              <strong className="text-nuit">{euros(packsCents(merchant.activeCards))} par mois</strong>
+              <span className="text-muted-foreground"> ({euros(PACK_CENTS)} le lot)</span>
+            </div>
+            <div className="sm:col-span-2">
+              Total du mois : <strong className="text-nuit">{euros(PLANS.monthly.cents + packsCents(merchant.activeCards))}</strong> en mensuel
+            </div>
             <div>Lecture seule à partir du : {day(access.lockAt)}</div>
           </div>
           <div className="space-y-2">
             <h3 className="font-medium">Virement reçu</h3>
-            <PaymentForm merchantId={merchant.id} plan={sub?.plan ?? "monthly"} today={iso(new Date())} onDone={load} />
+            <PaymentForm merchantId={merchant.id} plan={sub?.plan ?? "monthly"} activeCards={merchant.activeCards} today={iso(new Date())} onDone={load} />
           </div>
           {merchant.payments.length > 0 && (
             <div className="space-y-1">

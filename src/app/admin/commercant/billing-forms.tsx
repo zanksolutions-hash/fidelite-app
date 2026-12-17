@@ -6,25 +6,28 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { message } from "@/lib/messages";
 import { rpc } from "@/lib/supabase";
+import { euros, packsCents, PLANS } from "@shared/billing.ts";
 
 type BillingState = { ok?: string; error?: string };
-const PRICES = { monthly: "14,70", yearly: "161,70" } as const;
+/** Montant proposé : forfait + lots de cartes pour toute la période payée (modifiable). */
+const due = (plan: "monthly" | "yearly", activeCards: number) =>
+  ((PLANS[plan].cents + packsCents(activeCards) * PLANS[plan].months) / 100).toFixed(2).replace(".", ",");
 
 function Msg({ state }: { state: BillingState }) {
   return state.error ? <p className="text-sm text-red-600">{state.error}</p> : null;
 }
 
-/** Lit un montant en euros (« 14,70 ») et le renvoie en cents, ou null. */
+/** Lit un montant en euros (« 14,90 ») et le renvoie en cents, ou null. */
 function cents(v: FormDataEntryValue | null) {
   const n = Number(String(v ?? "").trim().replace(/\s/g, "").replace(",", "."));
   return Number.isFinite(n) && n > 0 ? Math.round(n * 100) : null;
 }
 
-export function PaymentForm({ merchantId, plan, today, onDone }: { merchantId: string; plan: "monthly" | "yearly"; today: string; onDone: () => void }) {
+export function PaymentForm({ merchantId, plan, activeCards, today, onDone }: { merchantId: string; plan: "monthly" | "yearly"; activeCards: number; today: string; onDone: () => void }) {
   const [state, setState] = useState<BillingState>({});
   const [pending, setPending] = useState(false);
   const [p, setP] = useState(plan);
-  const [amount, setAmount] = useState<string>(PRICES[plan]);
+  const [amount, setAmount] = useState<string>(due(plan, activeCards));
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
@@ -55,12 +58,12 @@ export function PaymentForm({ merchantId, plan, today, onDone }: { merchantId: s
           onChange={(e) => {
             const v = e.target.value as typeof p;
             setP(v);
-            setAmount(PRICES[v]);
+            setAmount(due(v, activeCards));
           }}
           className="h-9 w-full rounded-md border bg-white px-2 text-sm"
         >
-          <option value="monthly">Mensuel, 14,70 €</option>
-          <option value="yearly">Annuel, 161,70 € (1 mois offert)</option>
+          <option value="monthly">Mensuel, {euros(PLANS.monthly.cents)}</option>
+          <option value="yearly">Annuel, {euros(PLANS.yearly.cents)} (1 mois offert)</option>
         </select>
       </div>
       <div className="space-y-1">

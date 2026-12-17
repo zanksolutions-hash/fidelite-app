@@ -42,7 +42,7 @@ jour et Google Wallet avec la base (les tests ne couvrent que leur code sans ré
 
 - Isolation des commerces testée dans `supabase/tests/isolation.test.ts` : toute nouvelle table a ses
   règles RLS et un test.
-- Facturation par virement (`private.writable()`) : essai 7 jours, 14,70 €/mois ou 161,70 €/an, 14 jours
+- Facturation par virement (`private.writable()`) : essai 7 jours, 14,90 €/mois ou 163,90 €/an, 200 cartes actives comprises puis lots de 100 à 5 € par mois, 14 jours
   de grâce puis lecture seule.
 - Données clients (RGPD) : prénom et e-mail facultatif, consentement à l'inscription, effacement
   depuis la page de la carte, journal sans donnée personnelle.

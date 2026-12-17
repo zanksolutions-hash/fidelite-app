@@ -1,13 +1,14 @@
 "use client";
 
 import { BarChart3, Megaphone, ScanLine, UserPlus, type LucideIcon } from "lucide-react";
+import { INCLUDED_CARDS } from "@shared/billing.ts";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useMerchant } from "@/lib/merchant-context";
 import { rpc, supabase } from "@/lib/supabase";
 
-type Today = { visits: number; customers: number; rewards: number };
+type Today = { visits: number; customers: number; rewards: number; activeCards: number };
 
 function Tile({ href, icon: Icon, title, hint, main, className = "" }: { href: string; icon: LucideIcon; title: string; hint: string; main?: boolean; className?: string }) {
   return (
@@ -77,6 +78,10 @@ export default function ProHome() {
           <span>
             <strong className="mr-1.5 font-heading text-xl text-nuit tabular-nums">{today.rewards}</strong>
             {plural(today.rewards, "récompense")}
+          </span>
+          <span className="sm:ml-auto">
+            <strong className="mr-1.5 font-heading text-xl text-nuit tabular-nums">{today.activeCards}</strong>
+            {today.activeCards > 1 ? "cartes actives" : "carte active"} sur {INCLUDED_CARDS} comprises
           </span>
         </p>
       )}

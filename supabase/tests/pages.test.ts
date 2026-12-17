@@ -93,6 +93,18 @@ describe("pages de l'étape 3", () => {
     await expect(rpc(s.a.owner, "admin_merchant", [s.b.id])).rejects.toThrow();
   });
 
+  it("cartes actives : créées ou passées en caisse depuis 12 mois", async () => {
+    const c = await db();
+    const count = async () => (await rpc<{ activeCards: number }>(s.admin, "admin_merchant", [s.a.id])).activeCards;
+    const before = await count();
+    const { rows } = await c.query("select id from public.cards where merchant_id = $1 limit 1", [s.a.id]);
+    await c.query("update public.cards set created_at = now() - interval '13 months', last_scan_at = null where id = $1", [rows[0].id]);
+    expect(await count()).toBe(before - 1);
+    await c.query("update public.cards set last_scan_at = now() - interval '2 months' where id = $1", [rows[0].id]);
+    expect(await count()).toBe(before);
+    expect((await rpc<{ activeCards: number }>(s.a.owner, "merchant_today", [])).activeCards).toBe(before);
+  });
+
   it("card_changed : son commerce ou l'admin, actions connues seulement", async () => {
     await rpc(s.a.owner, "card_changed", [s.a.id, "program.update", null]);
     await rpc(s.admin, "card_changed", [s.a.id, "image.update", "logo"]);

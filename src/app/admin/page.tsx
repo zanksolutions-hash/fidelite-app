@@ -4,6 +4,7 @@ import { AlertCircle, Search, Store, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { BillingBadge, toChase } from "@/components/billing-badge";
+import { extraPacks } from "@shared/billing.ts";
 import { supabase } from "@/lib/supabase";
 import { accessOf, type SubRow } from "./admin-data";
 
@@ -11,7 +12,7 @@ type Overview = {
   active: number;
   installed: number;
   scansToday: number;
-  merchants: { id: string; name: string; slug: string; status: string; created_at: string; customers: number; cards: number; subscription: SubRow }[];
+  merchants: { id: string; name: string; slug: string; status: string; created_at: string; customers: number; cards: number; activeCards: number; subscription: SubRow }[];
 };
 
 type Filter = "all" | "chase" | "trial" | "paid" | "suspended";
@@ -160,7 +161,8 @@ export default function AdminHome() {
                     <strong className="font-heading text-lg text-nuit tabular-nums">{m.customers}</strong> clients
                   </span>
                   <span className="text-sm text-muted-foreground">
-                    <strong className="font-heading text-lg text-nuit tabular-nums">{m.cards}</strong> cartes
+                    <strong className="font-heading text-lg text-nuit tabular-nums">{m.activeCards}</strong> cartes actives
+                    {extraPacks(m.activeCards) > 0 && <span className="ml-1.5 rounded-full bg-or-pale px-2 py-0.5 text-xs font-medium text-or-fonce">+{extraPacks(m.activeCards)} lot{extraPacks(m.activeCards) > 1 ? "s" : ""}</span>}
                   </span>
                   <span className="flex items-center gap-2">
                     <BillingBadge access={m.access} />
