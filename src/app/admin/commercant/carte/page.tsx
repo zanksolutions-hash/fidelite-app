@@ -27,7 +27,7 @@ function AdminCard() {
   if (data === "missing" || !data) return <p className="text-sm text-neutral-500">Commerçant introuvable.</p>;
   return (
     <>
-      <title>Configurer la carte · ZankFidélité</title>
+      <title>Configurer la carte · Fideloo</title>
       <Link href={`/admin/commercant/?id=${id}`} className="text-sm text-neutral-600 underline">
         ← {data.merchant.name}
       </Link>

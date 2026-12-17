@@ -47,7 +47,7 @@ function ClientFiche() {
 
   return (
     <>
-      <title>Fiche client · ZankFidélité</title>
+      <title>Fiche client · Fideloo</title>
       <Link href="/pro/clients/" className="text-sm text-neutral-500 underline">
         ← Clients
       </Link>

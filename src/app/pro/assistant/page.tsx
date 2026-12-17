@@ -16,7 +16,7 @@ export default function AssistantPage() {
   if (!data) return <p className="text-sm text-neutral-500">Chargement…</p>;
   return (
     <>
-      <title>Créer ma carte · ZankFidélité</title>
+      <title>Créer ma carte · Fideloo</title>
       <h1 className="text-xl font-semibold">Créer ma carte en 6 étapes</h1>
       <p className="mt-1 text-neutral-600">Environ 5 minutes. Tout reste modifiable ensuite dans « Ma carte ».</p>
       <CardWizard

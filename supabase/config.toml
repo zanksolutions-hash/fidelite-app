@@ -6,8 +6,8 @@ schemas = ["public"]
 
 [auth]
 enabled = true
-site_url = "https://fidelite.zanksolutions.be"
-additional_redirect_urls = ["https://fidelite.zanksolutions.be/**", "http://localhost:3000/**"]
+site_url = "https://fideloo.zanksolutions.be"
+additional_redirect_urls = ["https://fideloo.zanksolutions.be/**", "http://localhost:3000/**"]
 jwt_expiry = 3600
 enable_refresh_token_rotation = true
 # Les comptes sont créés par le super-admin ou le responsable (fonction « comptes ») : jamais d'inscription libre.

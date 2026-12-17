@@ -9,7 +9,7 @@ export default function Terms() {
     <LegalPage title="Conditions d'utilisation">
       <h2>Le service</h2>
       <p>
-        ZankFidélité, édité par Zank Solutions (Chemin Lambiert, 7120 Estinnes, BCE 1033.509.066), permet aux commerces de proposer une carte de
+        Fideloo, édité par Zank Solutions (Chemin Lambiert, 7120 Estinnes, BCE 1033.509.066), permet aux commerces de proposer une carte de
         fidélité numérique dans Apple Wallet et Google Wallet.
       </p>
       <h2>Pour les clients</h2>

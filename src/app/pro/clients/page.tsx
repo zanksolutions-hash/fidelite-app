@@ -45,7 +45,7 @@ function Clients() {
   return (
     <>
       <div className="flex flex-wrap items-center gap-3">
-        <title>Clients · ZankFidélité</title>
+        <title>Clients · Fideloo</title>
         <h1 className="text-xl font-semibold">Clients</h1>
         <div className="ml-auto flex gap-2 text-sm">
           <button type="button" onClick={() => exportClients().catch(() => alert("Export impossible."))} className="rounded-md border bg-white px-3 py-1.5 font-medium">

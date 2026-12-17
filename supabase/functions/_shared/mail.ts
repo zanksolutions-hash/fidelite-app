@@ -25,7 +25,7 @@ export async function sendMail(mail: Mail): Promise<boolean> {
     auth: { user, pass },
   });
   try {
-    await transport.sendMail({ from: { name: "ZankFidélité", address: user }, to: mail.a, subject: mail.sujet, text: mail.texte, html: mail.html });
+    await transport.sendMail({ from: { name: "Fideloo", address: user }, to: mail.a, subject: mail.sujet, text: mail.texte, html: mail.html });
     return true;
   } catch (e) {
     console.error("sendMail", e);

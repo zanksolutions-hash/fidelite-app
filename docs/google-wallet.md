@@ -68,7 +68,7 @@ sans afficher la clé. Ajoute `--verifier` pour contrôler sans rien poser.
 Google télécharge lui-même le logo et la bannière : ils sont servis par le bucket `images` et la
 fonction `wallet` de Supabase, en https.
 
-1. Sur un téléphone Android, ouvre `https://fidelite.zanksolutions.be/c/?s=<ton-commerce>` et inscris-toi. Sur la page de la carte, touche **Ajouter à Google Wallet**, puis **Enregistrer**.
+1. Sur un téléphone Android, ouvre `https://fideloo.zanksolutions.be/c/?s=<ton-commerce>` et inscris-toi. Sur la page de la carte, touche **Ajouter à Google Wallet**, puis **Enregistrer**.
 2. Scanne la carte avec la PWA de scan (`/scan`). Après quelques secondes, le solde change dans Google Wallet.
 3. Quand la récompense est atteinte, une notification « Récompense disponible » s'affiche.
 4. Change la couleur de la carte dans `/pro/carte`. Elle change aussi dans Google Wallet, en général en moins d'une minute.

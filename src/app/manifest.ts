@@ -5,7 +5,7 @@ export const dynamic = "force-static";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "ZankFidélité – Scan",
+    name: "Fideloo – Scan",
     short_name: "Scan fidélité",
     start_url: "/scan",
     scope: "/",

@@ -7,7 +7,7 @@ const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: { default: "ZankFidélité", template: "%s · ZankFidélité" },
+  title: { default: "Fideloo", template: "%s · Fideloo" },
   description: "Cartes de fidélité dans Apple Wallet et Google Wallet.",
 };
 

@@ -10,7 +10,7 @@ export default function Privacy() {
       <h2>Qui traite vos données ?</h2>
       <p>
         Le commerce qui vous propose la carte de fidélité est responsable du traitement. Zank Solutions (Chemin Lambiert, 7120 Estinnes, BCE
-        1033.509.066) fournit le service ZankFidélité et agit comme sous-traitant pour son compte.
+        1033.509.066) fournit le service Fideloo et agit comme sous-traitant pour son compte.
       </p>
       <h2>Quelles données ?</h2>
       <ul>

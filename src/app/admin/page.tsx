@@ -39,7 +39,7 @@ export default function AdminHome() {
 
   return (
     <div className="space-y-8">
-      <title>Commerçants · ZankFidélité</title>
+      <title>Commerçants · Fideloo</title>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {stats.map((s) => (
           <Card key={s.label}>

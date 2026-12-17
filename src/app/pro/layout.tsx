@@ -24,7 +24,7 @@ function Shell({ children }: { children: React.ReactNode }) {
   return (
     <>
       <AppHeader
-        title="ZankFidélité"
+        title="Fideloo"
         userName={profile.name}
         nav={[
           { href: "/pro/", label: "Accueil" },

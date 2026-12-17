@@ -9,7 +9,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       {(profile) => (
         <>
           <AppHeader
-            title="ZankFidélité · Admin"
+            title="Fideloo · Admin"
             userName={profile.name}
             nav={[
               { href: "/admin/", label: "Commerçants" },

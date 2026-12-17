@@ -20,7 +20,7 @@ const csr = forge.pki.createCertificationRequest();
 csr.publicKey = keys.publicKey;
 csr.setSubject([
   { name: "emailAddress", value: email },
-  { name: "commonName", value: "ZankFidelite Pass" },
+  { name: "commonName", value: "Fideloo Pass" },
   { name: "countryName", value: "BE" },
 ]);
 csr.sign(keys.privateKey, forge.md.sha256.create());

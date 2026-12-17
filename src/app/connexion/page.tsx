@@ -42,7 +42,7 @@ export default function LoginPage() {
     <main className="flex flex-1 items-center justify-center p-6">
       <Card className="w-full max-w-sm">
         <CardHeader>
-          <CardTitle className="text-xl">ZankFidélité</CardTitle>
+          <CardTitle className="text-xl">Fideloo</CardTitle>
           <CardDescription>Connectez-vous à votre espace.</CardDescription>
         </CardHeader>
         <CardContent>

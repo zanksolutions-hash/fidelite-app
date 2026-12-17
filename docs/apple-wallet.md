@@ -19,7 +19,7 @@ Cela crée `secrets/apple-pass.key.pem` (clé privée) et `secrets/apple-pass.cs
 2. Cliquer sur **Certificates, IDs & Profiles**.
 3. Dans le menu de gauche : **Identifiers**, puis le bouton **+** à côté du titre.
 4. Cocher **Pass Type IDs**, puis **Continue**.
-5. Description : `ZankFidelite`. Identifier : `be.zanksolutions.fidelite` (Apple ajoute `pass.` devant). Puis **Continue**, puis **Register**.
+5. Description : `Fideloo`. Identifier : `be.zanksolutions.fidelite` (Apple ajoute `pass.` devant). Puis **Continue**, puis **Register**.
 
 ## 3. Créer le certificat du pass
 
@@ -35,7 +35,7 @@ Après un scan, la carte dans le Wallet se met à jour toute seule (notification
 La clé se crée une seule fois et n'expire pas.
 
 1. https://developer.apple.com/account → **Certificates, Identifiers & Profiles** → **Keys** → bouton **+**.
-2. Key Name : `ZankFidelite APNs`. Cocher **Apple Push Notifications service (APNs)**.
+2. Key Name : `Fideloo APNs`. Cocher **Apple Push Notifications service (APNs)**.
 3. Si un bouton **Configure** apparaît : Environment **Production** (ou Sandbox & Production),
    Key Restriction **Team Scoped (All Topics)**, puis **Save**.
 4. **Continue** → **Register** → **Download**. Le fichier `AuthKey_XXXXXXXXXX.p8` ne se télécharge
@@ -53,7 +53,7 @@ Avec `--verifier` en plus, il contrôle les fichiers sans rien envoyer.
 
 ## 6. Essayer sur un iPhone
 
-1. Ouvrir `https://fidelite.zanksolutions.be/c/?s=<commerce>` dans Safari, s'inscrire, **Ajouter à Apple Wallet**.
+1. Ouvrir `https://fideloo.zanksolutions.be/c/?s=<commerce>` dans Safari, s'inscrire, **Ajouter à Apple Wallet**.
 2. Scanner la carte depuis `/scan` : quelques secondes après, le solde change dans le Wallet et la
    notification s'affiche.
 

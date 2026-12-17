@@ -3,7 +3,7 @@
 const D = (globalThis as any).Deno;
 export const env = (k: string): string => (D ? D.env.get(k) : (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env[k]) ?? "";
 
-export const APP_NAME = () => env("APP_NAME") || "ZankFidélité";
+export const APP_NAME = () => env("APP_NAME") || "Fideloo";
 /** Adresse des pages (GitHub Pages), sans / final. */
 export const APP_URL = () => (env("APP_URL") || "http://localhost:3000").replace(/\/$/, "");
 /** Adresse publique des Edge Functions (https://<projet>.supabase.co/functions/v1). */

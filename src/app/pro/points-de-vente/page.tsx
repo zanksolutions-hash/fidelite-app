@@ -34,7 +34,7 @@ export default function LocationsPage() {
 
   return (
     <>
-      <title>Points de vente · ZankFidélité</title>
+      <title>Points de vente · Fideloo</title>
       <h1 className="text-xl font-semibold">Points de vente</h1>
       <p className="mt-1 text-neutral-600">
         Avec sa position, la carte Apple s&apos;affiche sur l&apos;écran verrouillé de vos clients quand ils passent près du commerce.

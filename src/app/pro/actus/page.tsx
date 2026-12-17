@@ -32,7 +32,7 @@ export default function NewsPage() {
   const { quota, history, installed } = data;
   return (
     <>
-      <title>Actus · ZankFidélité</title>
+      <title>Actus · Fideloo</title>
       <h1 className="text-xl font-semibold">Actus</h1>
       <p className="mt-1 text-neutral-600">
         Un message envoyé à tous vos clients qui ont la carte dans leur Wallet ({installed} carte{installed > 1 ? "s" : ""}). Il s&apos;affiche en notification

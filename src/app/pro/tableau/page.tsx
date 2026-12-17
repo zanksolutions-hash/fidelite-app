@@ -45,7 +45,7 @@ export default function ProDashboard() {
   ];
   return (
     <>
-      <title>Tableau de bord · ZankFidélité</title>
+      <title>Tableau de bord · Fideloo</title>
       <h1 className="text-xl font-semibold">Tableau de bord</h1>
       {steps.some((s) => !s.done) && <p className="mt-1 text-neutral-600">Mise en place de votre carte de fidélité.</p>}
       <ol className="mt-6 space-y-3">

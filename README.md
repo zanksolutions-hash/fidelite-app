@@ -1,4 +1,4 @@
-# ZankFidélité
+# Fideloo
 
 Cartes de fidélité Apple Wallet et Google Wallet pour commerçants (nom provisoire).
 Pages statiques (Next.js 16 en `output: "export"`) sur GitHub Pages ; tout le reste dans Supabase.

@@ -44,7 +44,7 @@ export default function ProHome() {
   const date = new Date().toLocaleDateString("fr-BE", { weekday: "long", day: "numeric", month: "long" });
   return (
     <>
-      <title>Accueil · ZankFidélité</title>
+      <title>Accueil · Fideloo</title>
       <div className="flex flex-wrap items-baseline gap-x-3">
         <h1 className="text-xl font-semibold">{merchant.name}</h1>
         <p className="text-sm text-neutral-500">{date}</p>
