@@ -16,7 +16,7 @@ export default function CardPage() {
   return (
     <>
       <title>Ma carte · Fideloo</title>
-      <h1 className="text-xl font-semibold">Ma carte de fidélité</h1>
+      <h1 className="font-heading text-3xl font-semibold tracking-tight text-nuit">Ma carte de fidélité</h1>
       <p className="mt-1 text-neutral-600">
         {data.hasProgram ? "Les changements s'appliqueront aussi aux cartes déjà installées." : "Rien n'est encore enregistré : voici des valeurs de départ."}
       </p>

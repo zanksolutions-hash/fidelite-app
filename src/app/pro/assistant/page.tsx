@@ -17,7 +17,7 @@ export default function AssistantPage() {
   return (
     <>
       <title>Créer ma carte · Fideloo</title>
-      <h1 className="text-xl font-semibold">Créer ma carte en 6 étapes</h1>
+      <h1 className="font-heading text-3xl font-semibold tracking-tight text-nuit">Créer ma carte en 6 étapes</h1>
       <p className="mt-1 text-neutral-600">Environ 5 minutes. Tout reste modifiable ensuite dans « Ma carte ».</p>
       <CardWizard
         merchantName={data.merchant.name}

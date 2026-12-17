@@ -64,7 +64,7 @@ function MerchantFiche() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center gap-3">
         <title>{`${merchant.name} · Fideloo`}</title>
-        <h1 className="text-xl font-semibold">{merchant.name}</h1>
+        <h1 className="font-heading text-3xl font-semibold tracking-tight text-nuit">{merchant.name}</h1>
         {suspended ? <Badge variant="destructive">Suspendu</Badge> : <Badge variant="secondary">Actif</Badge>}
         <BillingBadge access={access} />
         <Button asChild className="ml-auto">

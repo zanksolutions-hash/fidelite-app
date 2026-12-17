@@ -32,7 +32,7 @@ export default function TeamPage() {
   return (
     <>
       <title>Équipe · Fideloo</title>
-      <h1 className="text-xl font-semibold">Équipe</h1>
+      <h1 className="font-heading text-3xl font-semibold tracking-tight text-nuit">Équipe</h1>
       <p className="mt-1 text-neutral-600">Les employés n&apos;ont accès qu&apos;à l&apos;écran de scan.</p>
       {error && <p className="mt-4 text-sm text-red-600">{error}</p>}
       <div className="mt-6 space-y-3">

@@ -42,8 +42,8 @@ export function MerchantForm() {
 
   return (
     <form onSubmit={submit} className="space-y-6">
-      <fieldset className="space-y-4">
-        <legend className="mb-2 font-medium">Commerce</legend>
+      <fieldset className="space-y-4 rounded-2xl border bg-white p-6 shadow-[0_1px_2px_rgba(20,33,61,0.06)]">
+        <legend className="float-left mb-2 w-full font-heading text-lg font-semibold text-nuit">Commerce</legend>
         <Field
           name="name"
           label="Nom du commerce"
@@ -63,8 +63,8 @@ export function MerchantForm() {
         <Field name="email" label="E-mail du commerce" type="email" required />
         <Field name="phone" label="Téléphone (facultatif)" type="tel" placeholder="065 12 34 56" />
       </fieldset>
-      <fieldset className="space-y-4">
-        <legend className="mb-2 font-medium">Responsable (compte de connexion)</legend>
+      <fieldset className="space-y-4 rounded-2xl border bg-white p-6 shadow-[0_1px_2px_rgba(20,33,61,0.06)]">
+        <legend className="float-left mb-2 w-full font-heading text-lg font-semibold text-nuit">Responsable (compte de connexion)</legend>
         <Field name="ownerName" label="Nom" required />
         <Field name="ownerEmail" label="E-mail de connexion" type="email" required />
       </fieldset>

@@ -22,7 +22,14 @@ export function AppHeader({ title, nav, userName }: { title: string; nav: NavIte
   return (
     <header className="bg-nuit text-white">
       <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
-        {title === "Fideloo" ? <Wordmark /> : <span className="font-heading text-lg font-semibold">{title}</span>}
+        {title.startsWith("Fideloo") ? (
+          <span className="flex items-center gap-2">
+            <Wordmark />
+            {title !== "Fideloo" && <span className="rounded-full border border-or/60 px-2 py-0.5 text-xs font-medium tracking-wide text-or">{title.replace(/^Fideloo\s*·\s*/, "")}</span>}
+          </span>
+        ) : (
+          <span className="font-heading text-lg font-semibold">{title}</span>
+        )}
         <nav className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
           {nav.map((n) => (
             <Link

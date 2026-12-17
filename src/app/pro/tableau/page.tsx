@@ -46,7 +46,7 @@ export default function ProDashboard() {
   return (
     <>
       <title>Tableau de bord · Fideloo</title>
-      <h1 className="text-xl font-semibold">Tableau de bord</h1>
+      <h1 className="font-heading text-3xl font-semibold tracking-tight text-nuit">Tableau de bord</h1>
       {steps.some((s) => !s.done) && <p className="mt-1 text-neutral-600">Mise en place de votre carte de fidélité.</p>}
       <ol className="mt-6 space-y-3">
         {steps.filter((s) => !s.done).length > 0 && steps.map((s, i) => (
