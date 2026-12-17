@@ -6,11 +6,29 @@ import { signOut } from "@/lib/session";
 
 type NavItem = { href: string; label: string };
 
-/** Marque Fideloo : les deux « o » finaux en or. */
-export function Wordmark({ className = "" }: { className?: string }) {
+/** Les deux « o » de la marque : un anneau ouvert traversé d'un V, puis un anneau plein. */
+function MarkOo() {
+  const ring = { fill: "none", stroke: "currentColor", strokeWidth: 16, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
+  const box = "inline-block h-[0.54em] w-[0.54em] overflow-visible align-[-0.02em]";
   return (
-    <span className={`font-heading text-xl font-semibold tracking-tight ${className}`}>
-      Fidel<span className="text-or">oo</span>
+    <span className="whitespace-nowrap text-or" aria-hidden="true">
+      <svg viewBox="0 0 100 100" className={`${box} ml-[0.035em] mr-[0.02em]`}>
+        <path {...ring} d="M88.6 39.6 A40 40 0 1 1 60.4 11.4" />
+        <path {...ring} strokeWidth={19} d="M30 45 Q39 54 45 69 Q63 33 95 -5" />
+      </svg>
+      <svg viewBox="0 0 100 100" className={box}>
+        <circle {...ring} cx="50" cy="50" r="40" />
+      </svg>
+    </span>
+  );
+}
+
+/** Marque Fideloo : « Fidel » puis les deux « o » dessinés, en or. */
+export function Wordmark({ className = "", size = "text-xl" }: { className?: string; size?: string }) {
+  return (
+    <span className={`font-heading font-semibold tracking-tight ${size} ${className}`} role="img" aria-label="Fideloo">
+      <span aria-hidden="true">Fidel</span>
+      <MarkOo />
     </span>
   );
 }

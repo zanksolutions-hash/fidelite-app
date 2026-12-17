@@ -1,5 +1,6 @@
 "use client";
 
+import { Wordmark } from "@/components/app-header";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -55,7 +56,7 @@ export default function LoginPage() {
     <main className="flex flex-1 items-center justify-center p-6">
       <Card className="w-full max-w-sm">
         <CardHeader>
-          <CardTitle className="text-xl">Fideloo</CardTitle>
+          <CardTitle><Wordmark size="text-3xl" className="text-nuit" /></CardTitle>
           <CardDescription>Connectez-vous à votre espace.</CardDescription>
         </CardHeader>
         <CardContent>
