@@ -2,8 +2,9 @@
 //   signup   inscription à la carte d'un commerce (consentement obligatoire)
 //   recover  lien de la carte renvoyé par e-mail (carte perdue)
 //   delete   droit à l'effacement depuis la page de la carte
+//   forgot   lien « mot de passe oublié » pour un compte commerçant, employé ou admin
 // Les réponses ne révèlent jamais si une adresse est cliente d'un commerce.
-import { APP_URL } from "../_shared/env.ts";
+import { APP_NAME, APP_URL } from "../_shared/env.ts";
 import { deactivateObject, googleConfig } from "../_shared/google-wallet.ts";
 import { adminClient, audit, clientIp, fail, json, rateOk, serve } from "../_shared/http.ts";
 import { sendMail } from "../_shared/mail.ts";
@@ -28,6 +29,18 @@ function cardMail(merchantName: string, email: string, links: string[]) {
     "Si vous n'êtes pas à l'origine de cette demande, ignorez ce message.",
   ].join("\n");
   return { a: email, sujet: `Votre carte de fidélité ${merchantName}`, texte };
+}
+
+function resetMail(email: string, token: string) {
+  const texte = [
+    "Bonjour,",
+    "",
+    `Pour choisir un nouveau mot de passe ${APP_NAME()}, ouvrez ce lien (valable 1 heure, une seule fois) :`,
+    `${APP_URL()}/mot-de-passe/oublie/#t=${token}`,
+    "",
+    "Si vous n'êtes pas à l'origine de cette demande, ignorez ce message : votre mot de passe ne change pas.",
+  ].join("\n");
+  return { a: email, sujet: `Nouveau mot de passe ${APP_NAME()}`, texte };
 }
 
 const MESSAGES: Record<string, string> = {
@@ -72,6 +85,20 @@ serve(async (req) => {
     const r = data as { merchantName: string; tokens: string[] } | null;
     if (r?.tokens.length) await sendMail(cardMail(r.merchantName, email, r.tokens.map(cardUrl)));
     // Même réponse dans tous les cas : on ne révèle pas qui est client.
+    return json({ ok: true, sent: true });
+  }
+
+  if (b.action === "forgot") {
+    const email = str(b.email).toLowerCase();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || email.length > 200) return fail(MESSAGES.EMAIL, "EMAIL");
+    if (!(await rateOk(`forgot:${ip}`, 5, 60))) return fail("Trop de tentatives. Réessayez dans une minute.", "RATE", 429);
+    // Au plus 3 liens par heure et par compte, et même réponse dans tous les cas.
+    const { data: profile } = await db.from("profiles").select("id").eq("email", email).maybeSingle();
+    if (profile && (await rateOk(`forgot:${email}`, 3, 3600))) {
+      const { data, error } = await db.auth.admin.generateLink({ type: "recovery", email });
+      if (error) console.error("generateLink", error.message);
+      else await sendMail(resetMail(email, data.properties.hashed_token));
+    }
     return json({ ok: true, sent: true });
   }
 

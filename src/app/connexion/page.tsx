@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -63,6 +64,11 @@ export default function LoginPage() {
             <Button type="submit" className="w-full" disabled={pending}>
               {pending ? "Connexion…" : "Se connecter"}
             </Button>
+            <p className="text-center text-sm">
+              <Link href="/mot-de-passe/oublie/" className="text-muted-foreground underline-offset-4 hover:text-nuit hover:underline">
+                Mot de passe oublié ?
+              </Link>
+            </p>
           </form>
         </CardContent>
       </Card>
