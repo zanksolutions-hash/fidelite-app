@@ -201,7 +201,7 @@ export function Scanner({
       </header>
 
       {blocked ? (
-        <p className="m-6 rounded-lg bg-red-950 p-4 text-red-100">{blocked}{isOwner && <> Détails dans le <Link href="/pro/" className="underline">tableau de bord</Link>.</>}</p>
+        <p className="m-6 rounded-lg bg-red-950 p-4 text-red-100">{blocked}{isOwner && <> Détails dans votre <Link href="/pro/" className="underline">espace</Link>.</>}</p>
       ) : !ready ? (
         <p className="m-6 rounded-lg bg-neutral-900 p-4">Le programme de fidélité n&apos;est pas encore configuré.{isOwner && <> Rendez-vous dans <Link href="/pro/carte/" className="underline">Ma carte</Link>.</>}</p>
       ) : screen.name === "scan" ? (

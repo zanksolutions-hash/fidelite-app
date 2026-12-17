@@ -27,7 +27,8 @@ function Shell({ children }: { children: React.ReactNode }) {
         title="ZankFidélité"
         userName={profile.name}
         nav={[
-          { href: "/pro/", label: "Tableau de bord" },
+          { href: "/pro/", label: "Accueil" },
+          { href: "/pro/tableau/", label: "Tableau de bord" },
           { href: "/pro/clients/", label: "Clients" },
           { href: "/pro/carte/", label: "Ma carte" },
           { href: "/pro/points-de-vente/", label: "Points de vente" },

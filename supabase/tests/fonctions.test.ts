@@ -231,3 +231,49 @@ describe("mot de passe", () => {
     expect(rows.find((r) => r.id === s.a.owner.id)?.must_change_password).toBe(true);
   });
 });
+
+describe("inscription au comptoir", () => {
+  it("QR à usage unique : tampon offert, prénom visible par le commerce seulement", async () => {
+    const start = await rpc(s.a.staff, "counter_start");
+    expect(start).toMatchObject({ ok: true, data: { slug: s.a.slug } });
+    const token = start.data?.token as string;
+    expect(await rpc(s.a.owner, "counter_status", [token])).toMatchObject({ ok: true, data: { used: false, expired: false } });
+    expect(await rpc(s.b.owner, "counter_status", [token])).toEqual({ ok: false, code: "NOT_FOUND" });
+
+    const r = await rpc("service", "signup_customer", [s.a.slug, "Inès", null, token]);
+    expect(r).toMatchObject({ ok: true, data: { existing: false, welcome: true } });
+    const [card] = await as<{ balance: number }>("service", "select balance from public.cards where apple_auth_token = $1", [r.data?.token]);
+    expect(card.balance).toBe(1);
+    expect(await rpc(s.a.owner, "counter_status", [token])).toMatchObject({ ok: true, data: { used: true, firstName: "Inès", existing: false } });
+    expect(await rpc(s.a.owner, "merchant_today")).toMatchObject({ customers: expect.any(Number), visits: expect.any(Number) });
+
+    // Déjà utilisé : nouvelle carte, mais sans tampon offert
+    const again = await rpc("service", "signup_customer", [s.a.slug, "Paul", null, token]);
+    expect(again.data?.welcome).toBe(false);
+    // QR d'un autre commerce : ignoré
+    const other = (await rpc(s.b.owner, "counter_start")).data?.token as string;
+    expect((await rpc("service", "signup_customer", [s.a.slug, "Hugo", null, other])).data?.welcome).toBe(false);
+    // Programme à points : inscription par le QR, sans point offert
+    const pts = await rpc("service", "signup_customer", [s.b.slug, "Nora", null, other]);
+    expect(pts.data?.welcome).toBe(false);
+    expect(await rpc(s.b.owner, "counter_status", [other])).toMatchObject({ data: { used: true, firstName: "Nora" } });
+  });
+
+  it("QR expiré : ignoré", async () => {
+    const token = (await rpc(s.a.owner, "counter_start")).data?.token as string;
+    await (await db()).query("update private.counter_tokens set expires_at = now() - interval '1 second' where token = $1", [token]);
+    expect(await rpc(s.a.owner, "counter_status", [token])).toMatchObject({ data: { used: false, expired: true } });
+    expect((await rpc("service", "signup_customer", [s.a.slug, "Tom", null, token])).data?.welcome).toBe(false);
+  });
+
+  it("e-mail déjà inscrit : la tablette le sait", async () => {
+    const token = (await rpc(s.a.owner, "counter_start")).data?.token as string;
+    await rpc("service", "signup_customer", [s.a.slug, "Eva", "eva@exemple.test"]);
+    expect((await rpc("service", "signup_customer", [s.a.slug, "Eva", "eva@exemple.test", token])).data?.existing).toBe(true);
+    expect(await rpc(s.a.owner, "counter_status", [token])).toMatchObject({ data: { used: true, existing: true } });
+  });
+
+  it("refusé sans compte de commerce", async () => {
+    await expect(rpc("anon", "counter_start")).rejects.toThrow();
+  });
+});

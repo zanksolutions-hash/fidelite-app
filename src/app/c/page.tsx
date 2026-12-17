@@ -31,6 +31,8 @@ function Signup() {
       </>
     );
   const p = data.program;
+  // QR affiché au comptoir (usage unique) : premier tampon offert.
+  const counter = params.get("k");
   const rule = p.type === "STAMPS" ? `${p.stampsRequired} passages` : `${p.pointsRequired} points (${p.pointsPerEuro} par euro)`;
   return (
     <PublicShell merchant={data.merchant} program={p}>
@@ -40,9 +42,10 @@ function Signup() {
       <p className="mt-2 text-neutral-700">
         {rule} = <strong>{p.rewardText}</strong>
       </p>
+      {counter && p.type === "STAMPS" && <p className="mt-2 font-medium text-green-700">Votre premier tampon est offert.</p>}
       <p className="mt-1 text-sm text-neutral-500">La carte s&apos;ajoute à Apple Wallet ou Google Wallet, sans application à installer.</p>
       {data.open ? (
-        <SignupForm slug={data.merchant.slug} accent={p.backgroundColor} accentText={p.foregroundColor} />
+        <SignupForm slug={data.merchant.slug} counter={counter} accent={p.backgroundColor} accentText={p.foregroundColor} />
       ) : (
         <p className="mt-8 rounded-lg border bg-white p-4">Les inscriptions à cette carte sont fermées pour le moment.</p>
       )}
@@ -56,7 +59,7 @@ function Signup() {
   );
 }
 
-function SignupForm({ slug, accent, accentText }: { slug: string; accent: string; accentText: string }) {
+function SignupForm({ slug, counter, accent, accentText }: { slug: string; counter: string | null; accent: string; accentText: string }) {
   const router = useRouter();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<{ field?: "firstName" | "email" | "consent"; text: string } | null>(null);
@@ -73,6 +76,7 @@ function SignupForm({ slug, accent, accentText }: { slug: string; accent: string
       firstName: String(f.get("firstName") ?? ""),
       email: String(f.get("email") ?? ""),
       consent: f.get("consent") === "on",
+      counter,
     });
     setPending(false);
     if (!r.ok) {

@@ -26,7 +26,7 @@ export default function AssistantPage() {
         images={data.images}
         locations={data.locations}
         actions={actions}
-        links={{ poster: () => openPoster(merchant.id), publicPage: publicPageUrl(data.merchant.slug), finish: "/pro/", finishLabel: "Aller au tableau de bord" }}
+        links={{ poster: () => openPoster(merchant.id), publicPage: publicPageUrl(data.merchant.slug), finish: "/pro/", finishLabel: "Aller à l'accueil" }}
       />
     </>
   );

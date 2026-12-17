@@ -8,7 +8,7 @@ import { deactivateObject, googleConfig } from "../_shared/google-wallet.ts";
 import { adminClient, audit, clientIp, fail, json, rateOk, serve } from "../_shared/http.ts";
 import { sendMail } from "../_shared/mail.ts";
 
-type Body = { action?: unknown; slug?: unknown; firstName?: unknown; email?: unknown; consent?: unknown; token?: unknown };
+type Body = { action?: unknown; slug?: unknown; firstName?: unknown; email?: unknown; consent?: unknown; token?: unknown; counter?: unknown };
 type Done<T> = { ok: true; data: T } | { ok: false; code: string };
 
 const SLUG_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -47,8 +47,10 @@ serve(async (req) => {
     const slug = str(b.slug);
     if (!SLUG_RE.test(slug)) return fail(MESSAGES.NOT_FOUND, "NOT_FOUND");
     if (b.consent !== true) return fail("Votre accord est nécessaire pour créer la carte.", "CONSENT");
-    if (!(await rateOk(`signup:${ip}`, 10, 60))) return fail("Trop de tentatives. Réessayez dans une minute.", "RATE", 429);
-    const { data, error } = await db.rpc("signup_customer", { p_slug: slug, p_first_name: str(b.firstName), p_email: str(b.email) || null });
+    // QR de comptoir : les clients d'un même commerce partagent souvent son wifi, d'où une limite plus haute.
+    const counter = /^[A-Za-z0-9_-]{16,64}$/.test(str(b.counter)) ? str(b.counter) : null;
+    if (!(await rateOk(counter ? `signup-counter:${ip}` : `signup:${ip}`, counter ? 40 : 10, 60))) return fail("Trop de tentatives. Réessayez dans une minute.", "RATE", 429);
+    const { data, error } = await db.rpc("signup_customer", { p_slug: slug, p_first_name: str(b.firstName), p_email: str(b.email) || null, p_counter: counter });
     if (error) throw error;
     const r = data as Done<{ existing: boolean; token: string; merchantName: string; email: string | null }>;
     if (!r.ok) return fail(MESSAGES[r.code] ?? "Inscription impossible.", r.code);
